@@ -5,7 +5,7 @@ description: The persistence boundary of ArDoCo REST — the DatabaseAccessor in
 tags: [redis, persistence, database-accessor, ttl, lettuce, spring-profiles, docker-compose, redisinsight, testcontainers]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-23T17:33:36.087Z
+    at: 2026-11-30T18:34:04.256Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
@@ -53,7 +53,9 @@ sources:
     resource: repo://src/test/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/RedisRealConnectionTest.java
   - id: openwiki-source-6a5bbd855283885f6ff02dc6
     resource: repo://src/test/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/repository/RedisAccessorTest.java
-generated: { by: "openwiki/0.9.0", at: "2026-11-23T17:33:36.087Z" }
+  - id: openwiki-source-38d559d093403a874d5a302e
+    resource: repo://src/test/java/edu/kit/kastel/mcse/ardoco/tlr/rest/WebConfigCorsTest.java
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T18:34:04.256Z" }
 ---
 
 # Redis persistence integration
@@ -117,15 +119,15 @@ Profile selection decides exactly two things: the Redis host and the CORS origin
 
 | Profile | File | `spring.data.redis.host` | `cors.allowed-origins` |
 | --- | --- | --- | --- |
-| default | `application.properties` | `127.0.0.1` | `https://ardoco.de` |
-| `local` | `application-local.properties` | `127.0.0.1` | `https://ardoco.de,http://localhost:3000,http://localhost:8000` |
-| `docker` | `application-docker.properties` | `redis` | — (inherits the base default `https://ardoco.de`) |
+| default | `application.properties` | `127.0.0.1` | `https://ardoco.de,https://*.ardoco.de` |
+| `local` | `application-local.properties` | `127.0.0.1` | `https://ardoco.de,https://*.ardoco.de,http://localhost:3000,http://localhost:8000` |
+| `docker` | `application-docker.properties` | `redis` | — (inherits the base default `https://ardoco.de,https://*.ardoco.de`) |
 
 The port (`6379`), the empty `spring.data.redis.username`/`password`, and the TTL (`redis.time-to-live.hours=24`) all live in the base `application.properties` and are not overridden by any profile. A comment in that file records the host rule: "when the application runs inside docker redis.host neds to be redis".
 
-The `local` profile is no longer a host-only variant. Besides `spring.data.redis.host=127.0.0.1` — the same value as the default profile — it sets `cors.allowed-origins=https://ardoco.de,http://localhost:3000,http://localhost:8000` ("Allow a locally served web frontend"). It targets the dockerized-but-locally-served setup: an application served on localhost whose `/api/**` is called from a browser frontend running on `localhost:3000`/`localhost:8000`, while the Redis host itself stays `127.0.0.1`, pointing at a host-local or host-published Redis. The `docker` profile, by contrast, still overrides only the host, so its CORS list falls back to the base default.
+The `local` profile is no longer a host-only variant. Besides `spring.data.redis.host=127.0.0.1` — the same value as the default profile — it sets `cors.allowed-origins=https://ardoco.de,https://*.ardoco.de,http://localhost:3000,http://localhost:8000` ("Allow a locally served web frontend"). It targets the dockerized-but-locally-served setup: an application served on localhost whose `/api/**` is called from a browser frontend running on `localhost:3000`/`localhost:8000`, while the Redis host itself stays `127.0.0.1`, pointing at a host-local or host-published Redis. Its origin list is *not* a plain-origin default plus localhost additions: the base default is already the pattern list `https://ardoco.de,https://*.ardoco.de` (see `application.properties`), and the local profile prepends that same list before appending the localhost origins. The `docker` profile, by contrast, still overrides only the host, so its CORS list falls back to that base default.
 
-`WebConfig` is the consumer of that property: it reads `cors.allowed-origins` as a comma-separated list, trims each entry and drops empties, and — when the list is non-empty — registers a CORS mapping for `/api/**` allowing exactly those origins, only the methods `GET` and `POST`, with credentials disallowed; an empty value disables CORS entirely. Operators can override the list at runtime via the `CORS_ALLOWED_ORIGINS` environment variable, e.g. in the `environment` list of the `app` service in `docker-compose.yml` (per the README). The MVC wiring itself is detailed in [ArDoCo runner integration](ardoco-runners.md).
+`WebConfig` is the consumer of that property: it reads `cors.allowed-origins` as a comma-separated list, trims each entry and drops empties, and — when the list is non-empty — registers a CORS mapping for `/api/**` with `allowedOriginPatterns`, allowing exactly those origins, only the methods `GET` and `POST`, with credentials disallowed; an empty value disables CORS entirely. Because the entries are origin *patterns*, the wildcard entry `https://*.ardoco.de` matches any `ardoco.de` subdomain (pinned by `WebConfigCorsTest`, including the lookalike rejections `https://ardoco.de.evil.example` and `https://evilardoco.de`). Operators can override the list at runtime via the `CORS_ALLOWED_ORIGINS` environment variable, e.g. in the `environment` list of the `app` service in `docker-compose.yml` (per the README). The MVC wiring itself is detailed in [ArDoCo runner integration](ardoco-runners.md).
 
 The containerized runtime activates the docker profile itself — the `Dockerfile` sets `ENV SPRING_PROFILES_ACTIVE=docker` — so the app inside a container resolves Redis through the compose service hostname `redis` on the shared Docker network, while a host-run application uses the default or `local` profile against `127.0.0.1`. CI sets the same profile: `.github/workflows/ci.yml` runs `mvn verify` with `SPRING_PROFILES_ACTIVE=docker` next to a `redis` service container published on port 6379. In the test JVMs the actual connection is nevertheless bound by the Testcontainers host/port overrides described below, which take precedence over the profile property file.
 

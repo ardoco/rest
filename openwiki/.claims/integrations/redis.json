@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:8720df94a0a5d613aae14ec5560048a359cd470f7cd47cb1dc2e8ca8c00e38c6",
+  "pageVersion": "sha256:3cb77353bb1b1ef97ac7516393ae326bd3bab89541f59ee971841fb5cc95ff51",
   "claims": [
     {
       "id": "claim_1ed10eaff46746bf8afbbd06507e9d42",
@@ -98,7 +98,7 @@
         },
         {
           "resource": "repo://src/main/resources/application-local.properties#L1-L4",
-          "version": "repo-lines-v1:sha256:b3e423ecb70c50cc7bd6922d6220e046e8c08bf1c7b9e2f1ace72560ca8aafe0:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjhmMjc1MjhjNDc1ZjE4NjNjMTkxMDBkMTQwMzM5ODdjMTIyNTJmYzE5YjQzZDFjNWExMTY5ZjZkNWRlZGU2NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWFmNzZmNDY0NjcyMjllM2QxNjY5ZDBhYzNlZGYxZThkMTI1ZGMzZmQxYWU5NzAzMzRkODgwOTMyYmJmODgxMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+          "version": "repo-lines-v1:sha256:0d5d12c534c3f6f817c9832ec205377172d7dd8f83305e36408b6c30e17aef89:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjhmMjc1MjhjNDc1ZjE4NjNjMTkxMDBkMTQwMzM5ODdjMTIyNTJmYzE5YjQzZDFjNWExMTY5ZjZkNWRlZGU2NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2M2YzhmOTNhYWI1M2YyMzY5ZmMwMjYxYmNhNWE3OWQ3YjUxMTIzY2MyYzM3NzBmMjk2MmFhNTdlODM5M2VhOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         },
         {
           "resource": "repo://src/main/resources/application.properties#L6-L10",
@@ -270,19 +270,19 @@
     },
     {
       "id": "claim_a84f90a28b8f4995b5f44f3af8159c04",
-      "statement": "The local Spring profile widens CORS for the dockerized-but-locally-served setup: application-local.properties sets cors.allowed-origins to https://ardoco.de,http://localhost:3000,http://localhost:8000 (\"Allow a locally served web frontend\") alongside spring.data.redis.host=127.0.0.1, while the docker profile overrides only the Redis host and inherits the base default cors.allowed-origins=https://ardoco.de; WebConfig consumes the property — trimming entries, dropping empties, registering a GET/POST-only, no-credentials CORS mapping for /api/** when the list is non-empty and no CORS mapping at all when it is empty — and operators can override the list via the CORS_ALLOWED_ORIGINS environment variable.",
+      "statement": "The local Spring profile widens CORS for the dockerized-but-locally-served setup: application-local.properties sets cors.allowed-origins to https://ardoco.de,https://*.ardoco.de,http://localhost:3000,http://localhost:8000 ('Allow a locally served web frontend') alongside spring.data.redis.host=127.0.0.1, while the docker profile overrides only the Redis host and inherits the base default cors.allowed-origins=https://ardoco.de,https://*.ardoco.de (an origin-pattern list, not a plain-origin list); WebConfig consumes the property — trimming entries, dropping empties, registering a GET/POST-only, no-credentials CORS mapping for /api/** via allowedOriginPatterns when the list is non-empty and no CORS mapping at all when it is empty — and operators can override the list via the CORS_ALLOWED_ORIGINS environment variable.",
       "evidence": [
         {
           "resource": "repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/WebConfig.java#L23-L35",
-          "version": "repo-lines-v1:sha256:81f1915253606e218cddaf1b085db89d0004011d6f654af47c644b92fc6a3a26:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjZGY5NGJhZDgwZjk1ZmY2YTczYTE1N2JkNjg2NTM1NDQzYzg2ZGRkNmRhOTM4Mjc4OWQyOTNiZjM3MWFkMGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2MTM4OWE3YmY1YjMyMzE2NmJiNWYyOTdhMmZkNDYxOTBiNGU4YmEwY2IwNDMzYzJjMDg1ZTNiZDM1ODJmZTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3OGU5MzA2N2JkZDdiNmUyOGNmNjk1OGU2YWJjYmRiYmI4NTY0OTIwNWZjODg5NzAyNDA5MDY3ODhmMDlkN2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ5YTAwY2JkNTBhMjJlYTgwYzBlNTQxZDE2ZDJkZjMzYmJkMzllY2Y1OTgxOGEyMjA0ZWQxNTZkNzg3YTI1ODcifQ"
+          "version": "repo-lines-v1:sha256:39c2cff91062c60ac8e97ce20e5b6a8f6d88ee02302e0e8577a437b6e4524b76:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjZGY5NGJhZDgwZjk1ZmY2YTczYTE1N2JkNjg2NTM1NDQzYzg2ZGRkNmRhOTM4Mjc4OWQyOTNiZjM3MWFkMGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2MTM4OWE3YmY1YjMyMzE2NmJiNWYyOTdhMmZkNDYxOTBiNGU4YmEwY2IwNDMzYzJjMDg1ZTNiZDM1ODJmZTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3OGU5MzA2N2JkZDdiNmUyOGNmNjk1OGU2YWJjYmRiYmI4NTY0OTIwNWZjODg5NzAyNDA5MDY3ODhmMDlkN2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ5YTAwY2JkNTBhMjJlYTgwYzBlNTQxZDE2ZDJkZjMzYmJkMzllY2Y1OTgxOGEyMjA0ZWQxNTZkNzg3YTI1ODcifQ"
         },
         {
           "resource": "repo://src/main/resources/application-local.properties#L1-L4",
-          "version": "repo-lines-v1:sha256:b3e423ecb70c50cc7bd6922d6220e046e8c08bf1c7b9e2f1ace72560ca8aafe0:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjhmMjc1MjhjNDc1ZjE4NjNjMTkxMDBkMTQwMzM5ODdjMTIyNTJmYzE5YjQzZDFjNWExMTY5ZjZkNWRlZGU2NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWFmNzZmNDY0NjcyMjllM2QxNjY5ZDBhYzNlZGYxZThkMTI1ZGMzZmQxYWU5NzAzMzRkODgwOTMyYmJmODgxMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+          "version": "repo-lines-v1:sha256:0d5d12c534c3f6f817c9832ec205377172d7dd8f83305e36408b6c30e17aef89:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjhmMjc1MjhjNDc1ZjE4NjNjMTkxMDBkMTQwMzM5ODdjMTIyNTJmYzE5YjQzZDFjNWExMTY5ZjZkNWRlZGU2NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2M2YzhmOTNhYWI1M2YyMzY5ZmMwMjYxYmNhNWE3OWQ3YjUxMTIzY2MyYzM3NzBmMjk2MmFhNTdlODM5M2VhOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         },
         {
-          "resource": "repo://src/main/resources/application.properties#L20-L23",
-          "version": "repo-lines-v1:sha256:76e7194016c677e8dcbaafde28d5db92cca59bd084a1793404122e8a4ede0253:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmIxNzg2M2NiNzNiODY4YTVmODdiODcwOWM3MTYwODBmYzcwNTk5NDQ2NGFhMDlkMGEyZjk1MmQ2NzQxNDUxMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2EzY2U3NjUzYjBhYjRjMjM5NTUzYTY3YmFjMzNhODViZmYwNWJhMDhhYzAxNmQ4YzFmMWFhOTM3ODU4ZjY2MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTI2NmQzODNkMGYyNmExMzg4MDMwODBjY2JkMzc5YWNlMGU0ZmRkNTY5N2Q0YjAxYzE0MmRlZTg0OTkwMGU0NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmQ2ZjIxNjA5YmU1OTZjYTYzOTAxMDExNzFiMDA4MjkxYTE3MmEwMTM1NTc5NTUzNTg5ZTRmYWFkOTQwOGFjOCJ9"
+          "resource": "repo://src/main/resources/application.properties#L24-L25",
+          "version": "repo-lines-v1:sha256:51e675bb4430df46f9a484f1a05abbe706ee71a3792b09f59916b0363be6feb0:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzBiMzRhNTZlNWU1NGJlNjViNjFkMWNkODMwZTU0ZTJjYjhhMDI5NDZkNmM2NTdjZmJmYjg1NWE0NGE0MDk5YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTRiOTA1ZTMwNTcxNDA5YzM4MTI2MmVkMDE0MDE3MTBjMDBmMmZmNzZlZDYzMzI3ODljMTI2ZmMzZWI4YjY5YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTQ4OTQwMzc0YmU2ZjYxNWY1YjZjYTI3OGMyZWZhZjc1MWE1YzJkNjlkOWMwMTBiYWQ3YzNjOWM4NGQ4NDg0YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         }
       ]
     },
@@ -299,10 +299,20 @@
           "version": "repo-lines-v1:sha256:de62f88ddd68bfbb6018acc0dd3b5196da4c4a9adc9fdd569d6c0fac0a977311:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmY5MTA2NTc0MTQxNDliMmIyNzc2YTE1MDAxNzRlOWM2ZDhiMzUyODRlMDQyN2NmZDIzNGViYTEzNGI2ZDM2MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjI5MjYxYzUxMmFhMzExMDIyM2I3ZTNmODliZWMyZjA4MzFiYjJlYmUxNjhiM2EyNzk1ODAwMWQ0NTdmNDlkZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmYwYWNjZTk0ZWE2ODg1MzMyZGRhOWQyZDQyMDdlOWNkN2IyM2RmNjRkNzgwMWNjNDRkNTI3YzM3YmI1OGQ1ZCJ9"
         }
       ]
+    },
+    {
+      "id": "claim_3024ce44bf3d4ff9b7bf2afaa21858af",
+      "statement": "WebConfigCorsTest pins the pattern-based CORS semantics of WebConfig end to end in a minimal MockMvc context (WebConfig plus ModelFormatTypeConverter and a dummy /api/ardocode controller, no Redis or pipeline): an allowed-origin preflight is answered 200 with Access-Control-Allow-Origin echoed, Access-Control-Allow-Methods GET,POST, and no Access-Control-Allow-Credentials header; a foreign origin, lookalikes of the subdomain pattern (https://ardoco.de.evil.example, https://evilardoco.de), and a disallowed method (DELETE) are rejected with 403; a request from https://tv.ardoco.de matches the https://*.ardoco.de pattern on both preflight and actual POST; and with cors.allowed-origins empty no CORS headers are emitted at all.",
+      "evidence": [
+        {
+          "resource": "repo://src/test/java/edu/kit/kastel/mcse/ardoco/tlr/rest/WebConfigCorsTest.java#L32-L83",
+          "version": "repo-lines-v1:sha256:1005511109172c9f28eabc1bb0a0e1ea6f5d29ef06deb77c32c05e34e369bac8:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwNjA4MjMxNDQzNjg1ODdjZTc5YTJlZGMwYzFkZGNmODAwNDUzMTBmZDE5MGE1NmU2ODMxZTg5YTZhMzQzYTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVlNTE2YTAzNmJiODYwN2I1ZDZkMDJjNTM5MDIzYjhiNmM3NTY4MjkwZTI0ODY0YjY2MmQ5NzQ2NGZjMzJmNGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMyZTAyYmM1MTA1MjIyY2I4ZDQ2NjYxNWJlZjY5N2E2NjJmMjVhZDQ1YTIwMDUyM2Q4OTRlZGZlMTg5OWEzYzMifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-23T17:33:36.087Z"
+    "at": "2026-11-30T18:34:04.256Z"
   }
 }

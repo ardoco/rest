@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:5129ef440bceee976736a26dc03329701ad3753498e8c309b7266b833f185865",
+  "pageVersion": "sha256:e605af81f4a51d75bcdf6c20293414fe66dcbdf87603ae97d713ec358e8b73d1",
   "claims": [
     {
       "id": "claim_9ed3f975733348bf978e7da679ed2428",
@@ -66,11 +66,11 @@
     },
     {
       "id": "claim_561dc2e95adc43c2aa3292076e2b0603",
-      "statement": "ModelFormatTypeConverter is a Spring @Component Converter<String, ModelFormat> that maps the inputArchitectureModelFormat request parameter to the ArDoCo ModelFormat enum via ModelFormat.valueOf, throwing IllegalArgumentException(\"Invalid architecture model type: ...\") for unknown values; WebConfig registers it in addFormatters as a Spring MVC converter, so the parameter binds directly to ModelFormat and an unknown format surfaces as a 422 error body from the GlobalExceptionHandler.",
+      "statement": "ModelFormatTypeConverter is a Spring @Component Converter<String, ModelFormat> that maps the inputArchitectureModelFormat request parameter to the ArDoCo ModelFormat enum via ModelFormat.valueOf, throwing IllegalArgumentException(\"Invalid architecture model type: ...\") for unknown values; WebConfig injects it as a bean and registers it in addFormatters as a Spring MVC converter, so the parameter binds directly to ModelFormat and an unknown format surfaces as a 422 error body from the GlobalExceptionHandler.",
       "evidence": [
         {
           "resource": "repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/WebConfig.java#L11-L37",
-          "version": "repo-lines-v1:sha256:ee3519e16c714bd57978acb6eaa5dd74c10ccb459b00b88efa4d7bd8d604c508:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2NzkyOGUyMGU2MjE0ZmEyMTY2ZWQyMTczZTNjMzQ2ZDZkMDM4MjY1MDA1OWMzNzNjZTI2ZTY5MDgxYTE4N2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+          "version": "repo-lines-v1:sha256:eed693ab16e6c3224e4745ad228748c6804251f6571ef3e52d0c023d564408f8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2NzkyOGUyMGU2MjE0ZmEyMTY2ZWQyMTczZTNjMzQ2ZDZkMDM4MjY1MDA1OWMzNzNjZTI2ZTY5MDgxYTE4N2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
         },
         {
           "resource": "repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/controller/ArCoTLController.java#L77-L77",
@@ -157,42 +157,6 @@
       ]
     },
     {
-      "id": "claim_b00118f5b0454d178b20ff36b8667062",
-      "statement": "GET /api/configuration returns ArDoCo's default configuration as a Map<String, String> produced entirely by reflection in ConfigurationProviderService: it scans the edu.kit.kastel.mcse.ardoco package space with org.reflections, keeps non-abstract AbstractConfigurable subclasses outside test packages, instantiates each via ConfigurationInstantiatorUtils.createObject, and collects every @Configurable field's key (AbstractConfigurable.getKeyOfField) and default value in a TreeMap — a duplicate key logs a warning and the last entry wins.",
-      "evidence": [
-        {
-          "resource": "repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/controller/ConfigurationProviderController.java#L20-L48",
-          "version": "repo-lines-v1:sha256:bac380e9d9ffbe3e8dc1261c0205f107adac2f87474c1bffe92bd353758b8fa5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2MGU5OTRjMjAxNjQ0ZmI3Njg4NjFjYzVhMmZlNWIyOWQzM2I0YTQyYWFlYWNiNjBhYTFmY2Q2OTZkODViZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ5YjhkOWJjN2YyMGE0ZjZiZWMxOTliOWVkMmNjMGNkZTcxOTdlNDc1Y2FmZjgwZWM1MDI2ZTJlOTM0MzkwYTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgwNGY4OWZjMGVjOThjOTgyNDE4M2U3OTVkM2VkZDE5ZTkzMGY3YmM0NzFmOTAxMmFhM2Q1MDNiZTJmODk3NGIifQ"
-        },
-        {
-          "resource": "repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/service/ConfigurationProviderService.java#L48-L61",
-          "version": "repo-lines-v1:sha256:2a941f270c016283d690d6e34b654fe352e92786fadecf3dfce6b5be66fdc0b0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1Y2RkOWJjZmM5ZDQ3ZDY2ZjUzMDhhMTJhODQ0MzYxODBjOGIzOGJmZTU0ZjQzOThiZThhY2ExNGE3ZGQ3ZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRlNDgzZTcyZGNkOTc1MGFkMDg3ZDliYWE4YmI4M2UxYjE5MTAzY2U5MTZlMmE3OTkwMzVlMzEwNmJiNGU2MDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUxMDEyNmQwMmMyN2RjOGUyYzBmYmYyYTgzMmRhMTJkNDdkYmM2MmIxZTg0OTlhMDZjZGZkMmU5ZDcwMzdmZTcifQ"
-        },
-        {
-          "resource": "repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/service/ConfigurationProviderService.java#L63-L102",
-          "version": "repo-lines-v1:sha256:dfb745c9f62c1db6c21e6633defa6186769753cc068b812c8e5c0d5db93919eb:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkMzZhOWE1MDk0MmRlZjYyYjNhNWNkMTk5NjE3ODE4ZGRmMjA3NjcyNWVkZjAyYmMzMjhiYWM2YzI1YWQzYjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlODU0ODMxZGQyNzhjOTI4NDkzNDJmNDU0Y2EzN2JiOGY0OTY5ODBiN2RjYTk3ZTNlZmIwNDYzZDZhMGM1ZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgzN2JhYmJhYzdmMTAwMTc5ZTBmNWY5ZGQzM2E5ZDQ5YmUwZTc2MzVmNzg2MTE2OTY4NDVhMDI4ZTlkNGVmY2EifQ"
-        }
-      ]
-    },
-    {
-      "id": "claim_4225c0b1410d4ae9b1d0df26252967f9",
-      "statement": "The /api/configuration response is a discovery contract for clients: the returned map is exactly the set of additionalConfigs keys the ArDoCo libraries accept, so clients can fetch it and feed any subset back as additionalConfigs. Because the scan is reflection-based, the endpoint automatically tracks new ArDoCo versions; the scan instantiates every configurable class in the ArDoCo codebase on every request, so it is not a high-frequency polling target.",
-      "evidence": [
-        {
-          "resource": "repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/controller/AbstractController.java#L146-L158",
-          "version": "repo-lines-v1:sha256:0dfeb7d6c7a766f1a3b88b30e5f2f2305e551f3f34c87a9418c3a99fa65e975e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2ZTVjMmRkMDhiYmZiYjAxMTkwNWM4ZTcwMGQxNTViMGNmMDhmY2I5MjlkMTQ4MmI3YmYzYmQyOTc0ZjdiNjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyNmU5MTQ1MmFlOGFjYjA2NjZkMGQ0YjkxZTJjNjI1MGY3NTFkMGM1MjMzODU4NjUwN2E3ZjQzYzcxYzU4YzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
-        },
-        {
-          "resource": "repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/service/ConfigurationProviderService.java#L48-L61",
-          "version": "repo-lines-v1:sha256:2a941f270c016283d690d6e34b654fe352e92786fadecf3dfce6b5be66fdc0b0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1Y2RkOWJjZmM5ZDQ3ZDY2ZjUzMDhhMTJhODQ0MzYxODBjOGIzOGJmZTU0ZjQzOThiZThhY2ExNGE3ZGQ3ZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRlNDgzZTcyZGNkOTc1MGFkMDg3ZDliYWE4YmI4M2UxYjE5MTAzY2U5MTZlMmE3OTkwMzVlMzEwNmJiNGU2MDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUxMDEyNmQwMmMyN2RjOGUyYzBmYmYyYTgzMmRhMTJkNDdkYmM2MmIxZTg0OTlhMDZjZGZkMmU5ZDcwMzdmZTcifQ"
-        },
-        {
-          "resource": "repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/service/ConfigurationProviderService.java#L63-L102",
-          "version": "repo-lines-v1:sha256:dfb745c9f62c1db6c21e6633defa6186769753cc068b812c8e5c0d5db93919eb:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkMzZhOWE1MDk0MmRlZjYyYjNhNWNkMTk5NjE3ODE4ZGRmMjA3NjcyNWVkZjAyYmMzMjhiYWM2YzI1YWQzYjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlODU0ODMxZGQyNzhjOTI4NDkzNDJmNDU0Y2EzN2JiOGY0OTY5ODBiN2RjYTk3ZTNlZmIwNDYzZDZhMGM1ZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgzN2JhYmJhYzdmMTAwMTc5ZTBmNWY5ZGQzM2E5ZDQ5YmUwZTc2MzVmNzg2MTE2OTY4NDVhMDI4ZTlkNGVmY2EifQ"
-        }
-      ]
-    },
-    {
       "id": "claim_0af399786b34418182aa1166249cc655",
       "statement": "The runner integration is pinned by integration tests against a live Redis container (redis:7.0-alpine via Testcontainers): AbstractTLRControllerTest and its four subclasses exercise the full start → poll → retrieve flow with real bigBlueButton project artifacts (bigbluebutton.txt, codeModel.acm, bbb.repository for PCM, bbb.uml for UML), exercising the actual ModelFormat binding and ArDoCo runner setup rather than mocked runners; the sad-sam and sad-sam-code tests pin both ModelFormat.UML and ModelFormat.PCM, and the sad-code test covers the runner whose setUp takes only text + code.",
       "evidence": [
@@ -251,24 +215,6 @@
       ]
     },
     {
-      "id": "claim_36f3daf217794ddb9742a88479639965",
-      "statement": "The ${ardoco.version} (2.2.0-SNAPSHOT) used by the four ArDoCo dependencies is not defined in the REST pom: io.github.ardoco:rest (2.1.0-SNAPSHOT) is a child of the ArDoCo parent POM io.github.ardoco:parent:2.2.0-SNAPSHOT and inherits the property. It resolves through three repositories declared in pom.xml: mavenCentral (https://repo1.maven.org/maven2/, releases), mavenSnapshot (https://central.sonatype.com/repository/maven-snapshots/, snapshots-only), and ardocoSnapshots (https://gitlab.kit.edu/api/v4/groups/253644/-/packages/maven) — a public read-only ArDoCo Maven package mirror group on gitlab.kit.edu, snapshots-only, added as part of the ARDoCo 2.2.0-SNAPSHOT / Jackson 3 migration.",
-      "evidence": [
-        {
-          "resource": "repo://pom.xml#L135-L161",
-          "version": "repo-lines-v1:sha256:54d0cf7d2c9e0398f77428ffd0956e778c53de0dd37c1028df6f69a7054b0c66:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0ZGM3NTljMTQxYWY4YTRhYTI4NzFmNmE2YWU5MjZjNGMyYmI0YjYzOTM0YTRlMzc4NTM4MTkyYzc1MjJjMTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjNDYzMmI0YzMwNzUwMjg2MGZkZjdiOTI3MzEwOWIyYzJjODg3NjZhZTg2MTNmMDdhN2VhZTY3MWZkM2RmMTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYwY2M2MjYyYTdkZjRiOGJjM2YwNTY5ODhjNWRkM2RlYTIzYmE3OTJkYWRmYTVjOWU5NTUzNzhmZWNjNDFiYzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRmNDUzZTEwOGIyNGFmMmI5MzAyOTFjZDg1ZTlhNTZiMmIyZTM2OTNjOTM3NjZhODk1Y2VmMmQ4N2ZkMzc4ZGQifQ"
-        },
-        {
-          "resource": "repo://pom.xml#L41-L60",
-          "version": "repo-lines-v1:sha256:9ba05f7bf957ebe1071d9b6d6939db758180d321306aabaa2e47c91286912f7e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5ZjcyNmM4MzRjYzE0OGM2YjM3Y2JkM2NlMjk3NjQ0MjAxZjEwM2M2Y2MzMzY5YzgyMDY2N2QxZDM5YWM5OTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0OTdjYWMwYjY4ODE4ODc0MWM5NzZkM2I2MTg5NTMxYWQ0MmE2MGFhN2Q1MWZjNTJiZTIwYTljYjg0ZTY2NTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcxZjQwYzk5MzI2MjRjODMxNTM1OWU5YjBmYzE5YWIyZGVkMTEwZmNhY2MwOTZjOTJhNjM2MWM1NWE2MjNkYTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgxMjY1MDY2Nzk3M2RiNDRlMTVlZWExOWU1NmZlNGM4NTRmODIyZGQ4NmI2NGY0ZTBkNmVlMTc5MmZiNTNjYmUifQ"
-        },
-        {
-          "resource": "repo://pom.xml#L9-L16",
-          "version": "repo-lines-v1:sha256:cf0d518df6263f54133858b26a93c856200f8bfb064c6f51417db9cd078c7c90:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGU2ZmRlYzY2ODA3YTUzODdlMDQ2ODQwNDhiY2NkNGVhY2NkYmJiOGZmNjgwZDNjOTc2ZWM4YWNkMzFjOGFhNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmE2YzQwMDFjMzJiZmIwZTQxYzVmOWNmNjgyMWQ1YTUyZmFiZjBhNTVkZjdlN2Q5ODliMzU3NGY0MGM0ZjM5MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmZiNWUxYjI4YWQ0MmQ0NDJiYmJlMTQ5MWJlODc5NzYzNjA5YzJhYzcxMjQ1YzE0NzQyZTgzMGYxNDU1ZjVlOCJ9"
-        }
-      ]
-    },
-    {
       "id": "claim_702586e547fe4536ae5851df23859574",
       "statement": "InconsistencyController overrides generateRequestId and builds request IDs as the SAD_SAM key prefix (swattrResult) + the literal \"Inconsistency:\" + projectName + hash — e.g. swattrResultInconsistency:projectName<hash> — giving inconsistency runs their own request-ID/cache namespace and preventing collisions with SwattrController runs (swattrResult:projectName<hash>) even though both controllers share TraceLinkType.SAD_SAM.",
       "evidence": [
@@ -284,39 +230,91 @@
     },
     {
       "id": "claim_a56ad422f1514d65be761e8ecf21f29e",
-      "statement": "WebConfig applies the CORS policy for the REST API in addCorsMappings: it reads cors.allowed-origins as a list (entries trimmed, empty entries dropped), registers the allowed origins for the /api/** mapping with only GET and POST methods allowed and credentials not allowed, and disables CORS entirely (no CORS headers emitted) when the property is empty; the shipped application.properties defaults to https://ardoco.de (overridable e.g. via CORS_ALLOWED_ORIGINS), and the local profile adds http://localhost:3000 and http://localhost:8000.",
+      "statement": "WebConfig applies the CORS policy for the REST API in addCorsMappings: the cors.allowed-origins property is read as a list (entries trimmed, empty entries dropped) and registered via allowedOriginPatterns for the /api/** mapping — so wildcard patterns like https://*.ardoco.de match subdomains while lookalikes (https://ardoco.de.evil.example, https://evilardoco.de) do not — with only GET and POST methods allowed, credentials not allowed, and CORS disabled entirely (no CORS headers emitted) when the property is empty; the shipped application.properties defaults to https://ardoco.de,https://*.ardoco.de (overridable e.g. via CORS_ALLOWED_ORIGINS), and the local profile adds http://localhost:3000 and http://localhost:8000.",
       "evidence": [
         {
           "resource": "repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/WebConfig.java#L13-L33",
-          "version": "repo-lines-v1:sha256:a09caaf55bf51db426dfa6b96bdd15cdea2e6afbebea18cf0cb3179578c73684:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJmOTdiYTYyN2U2ZmJlMmYyMWU1YWVjMDFiM2Y5ZjJiMDYzNTJjODkyOTA5YzczZmZmZThlMzkwYmY4ZGVjNTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwMTEzODYyY2I4YTY1N2JlMjY3MDBjYjgxNzhmYzIzODBiYjU2MGYxM2JjZWEzMWRmMjFjNTBiM2E4ZGI0NzcifQ"
+          "version": "repo-lines-v1:sha256:a0dfc169b90ec682491511f89d70c2150d2737c7e5ef3a65c51519e35720ca9d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJmOTdiYTYyN2U2ZmJlMmYyMWU1YWVjMDFiM2Y5ZjJiMDYzNTJjODkyOTA5YzczZmZmZThlMzkwYmY4ZGVjNTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwMTEzODYyY2I4YTY1N2JlMjY3MDBjYjgxNzhmYzIzODBiYjU2MGYxM2JjZWEzMWRmMjFjNTBiM2E4ZGI0NzcifQ"
         },
         {
           "resource": "repo://src/main/resources/application-local.properties#L4-L4",
-          "version": "repo-lines-v1:sha256:aaf76f46467229e3d1669d0ac3edf1e8d125dc3fd1ae970334d880932bbf8811:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWFmNzZmNDY0NjcyMjllM2QxNjY5ZDBhYzNlZGYxZThkMTI1ZGMzZmQxYWU5NzAzMzRkODgwOTMyYmJmODgxMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWFmNzZmNDY0NjcyMjllM2QxNjY5ZDBhYzNlZGYxZThkMTI1ZGMzZmQxYWU5NzAzMzRkODgwOTMyYmJmODgxMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWI1Mjg3NTc0ODIxNDViYzAzNzEwY2YzOWM1YTRlN2QyMDUzODkzODBkNzc3YTQxNmZjYmI4NjU4NTEzMWRjZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+          "version": "repo-lines-v1:sha256:3c6c8f93aab53f2369fc0261bca5a79d7b51123cc2c3770f2962aa57e8393ea9:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2M2YzhmOTNhYWI1M2YyMzY5ZmMwMjYxYmNhNWE3OWQ3YjUxMTIzY2MyYzM3NzBmMjk2MmFhNTdlODM5M2VhOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2M2YzhmOTNhYWI1M2YyMzY5ZmMwMjYxYmNhNWE3OWQ3YjUxMTIzY2MyYzM3NzBmMjk2MmFhNTdlODM5M2VhOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWI1Mjg3NTc0ODIxNDViYzAzNzEwY2YzOWM1YTRlN2QyMDUzODkzODBkNzc3YTQxNmZjYmI4NjU4NTEzMWRjZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         },
         {
-          "resource": "repo://src/main/resources/application.properties#L23-L25",
-          "version": "repo-lines-v1:sha256:95db3c81d1f2f3ccd0cc0e6daa17543e4d9beea35a36a97d8b815b81130165d3:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2EzY2U3NjUzYjBhYjRjMjM5NTUzYTY3YmFjMzNhODViZmYwNWJhMDhhYzAxNmQ4YzFmMWFhOTM3ODU4ZjY2MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjhhNWIyNWY1MzM3MmIyMWMzY2M5NTcyZjRmZDc3NmM4NmUxYzc0ZDU4MTViOTM5ZmMxZGU2NTU4OTE2NGJmNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzU1ODE0NDY3ZjE1MTVhMjdjZDAxZWRkYmI2ZTVhZjYyNjgxMzE5YWRlZDI5ZWNjODYyYzQxMjEyZGNkMWMwZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+          "resource": "repo://src/main/resources/application.properties#L22-L25",
+          "version": "repo-lines-v1:sha256:4a73cff7df31ab668ec3e519e938185a22b88d4c18929bd5defa85416e0d4ab3:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTRiOTA1ZTMwNTcxNDA5YzM4MTI2MmVkMDE0MDE3MTBjMDBmMmZmNzZlZDYzMzI3ODljMTI2ZmMzZWI4YjY5YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmU4ZWRmNzgwZjk2NTg5YzExODljZDdjYjZjY2UyYmVmZGY4MmUyYTdkNDM2NjQyZGE2N2MzMDE1ZTQ0ZDIzNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         }
       ]
     },
     {
-      "id": "claim_4b76728156e04a7680a8b8bbeda80882",
-      "statement": "WebConfigCorsTest pins the WebConfig MVC configuration in a minimal MockMvc context (importing WebConfig together with ModelFormatTypeConverter and a dummy /api/ardocode controller, without Redis or an ArDoCo pipeline): a CORS preflight from an allowed origin is answered with the echoed Access-Control-Allow-Origin plus Access-Control-Allow-Methods GET,POST and no Access-Control-Allow-Credentials header, a foreign origin and a disallowed method are rejected with 403, and with cors.allowed-origins empty no CORS headers are emitted.",
+      "id": "claim_d70254622e254540bbf333e9b718c84a",
+      "statement": "GET /api/configuration returns ArDoCo's default configuration as a Map<String, String>, produced by a single delegation: ConfigurationProviderService.getDefaultConfiguration() calls ConfigurationHelper.getDefaultConfigurationOptions() from the io.github.ardoco.core:common ArDoCo library and returns its castToSortedMap() result. The REST layer performs no discovery work itself — there is no REST-layer Reflections scan, no per-request instantiation of configurables, and no REST-layer field conversion; the reflection-based discovery of AbstractConfigurable classes and their @Configurable fields lives entirely inside the ArDoCo dependency, so the endpoint automatically tracks new ArDoCo versions without a REST-layer change.",
       "evidence": [
         {
-          "resource": "repo://src/test/java/edu/kit/kastel/mcse/ardoco/tlr/rest/WebConfigCorsTest.java#L29-L48",
-          "version": "repo-lines-v1:sha256:da984d576ef8138e88d61cfb916357e3f72b462977580f9334da9c428c9d3999:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3YmUwNDg1MmU4NTAzYTliMzUzOWE2ODkwYjIwODgwYTI2Mzg4MzZhMTgyZTVjYzkxOTEzODQxNThlZTcwMTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1YjczOWJjY2EyZjAyYTFmZmRjZDUzNjI1MmZlYWE5N2Q0MjU3MTZmMzg2MzRiMzkxYTY3NmY0MDVjN2YwOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdiZjAxMDE0MTE0MThmN2FlNjU3ZjIwNTU4NzU0NzhkY2VhYjM3ZTdiNDlmZDY5MjYxMDQzYTY5ZmZkNDBlMWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU4ZWFmM2UxZGIyODRmNmE2ZmQ0ZTA2NmFlMmZiNjU0YWU2OGZkZmNmM2U3ZTRkY2E0YzJkZDIxNGE0OWI5ZDAifQ"
+          "resource": "repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/controller/ConfigurationProviderController.java#L20-L46",
+          "version": "repo-lines-v1:sha256:7deff20e73d399b337a8502f7e21958d01e060ac87b2d89b6a30b8472e5e0340:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgwMmI1ZjJkZmE2OTM5MDYxOGY2NmFkYjZiNzk2YzM0NjYyMzIxYzc3YjQwZjAzZGFiZTUwYmUyMTg3ZmU3ZTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA0Yjg4NGQ2OWQwYzBlZTk4MWFjZTE1NTY0YzMyNmIxZjEzZTk0YjhlNjY3MTVlODIyMTk5ZmIxNDgzYTk1MWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/test/java/edu/kit/kastel/mcse/ardoco/tlr/rest/WebConfigCorsTest.java#L63-L66",
-          "version": "repo-lines-v1:sha256:aec598430c45a1ca3b63c0b090a1faf36c76d99c651d2c318f9c7513314fadc4:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDVjMjJiMjg1MWFiZWVjNmE3Nzc3MjE1MjQ4YmRkZGVhN2E1OGU2NTdmOTY2NTYwYzY2OTNmOGM3MDhhMjQ4MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGIxNzFmY2RhMzE5MTdhNDBkYzY1MmY3YjczYmMxMDI0YWUwMDhlNDI1NTdjODNkMzJlYjkxYTJjNjY0ODU3MyJ9"
+          "resource": "repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/service/ConfigurationProviderService.java#L27-L31",
+          "version": "repo-lines-v1:sha256:8a50db7e11e39ec71cdfef6e23cc8ce307168496ba499ec653547431c429b0dd:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODIxNGZhMGQ1NmNmNzViZWRlMDI4NjQwYjI2ZDcwZTQ0ZDU5MDEzNDUxZDJjMjYwOTM0MWM4YWY4ODIxYzA0ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGMwMWQ5OWM2N2JkZDM2NzI3MTFiZjc1OThmNWNlY2YwYjIxMjUxZmYzZmFkNTU3Y2JkYTY4OWE2NDE0ZGNiYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_db59f9781a9b4e38af6137214261ce82",
+      "statement": "The /api/configuration response is a discovery contract for clients: the ConfigurationHelper-produced map is exactly the set of additionalConfigs keys the ArDoCo libraries accept, so clients can fetch it and feed any subset back as additionalConfigs on a pipeline-start request. The reflection-based discovery lives inside the ArDoCo dependency rather than in a REST-layer scan that instantiates every configurable per request, so the endpoint does not carry the per-request instantiation cost of the former REST-layer implementation.",
+      "evidence": [
+        {
+          "resource": "repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/controller/AbstractController.java#L146-L158",
+          "version": "repo-lines-v1:sha256:0dfeb7d6c7a766f1a3b88b30e5f2f2305e551f3f34c87a9418c3a99fa65e975e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2ZTVjMmRkMDhiYmZiYjAxMTkwNWM4ZTcwMGQxNTViMGNmMDhmY2I5MjlkMTQ4MmI3YmYzYmQyOTc0ZjdiNjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyNmU5MTQ1MmFlOGFjYjA2NjZkMGQ0YjkxZTJjNjI1MGY3NTFkMGM1MjMzODU4NjUwN2E3ZjQzYzcxYzU4YzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/service/ConfigurationProviderService.java#L27-L31",
+          "version": "repo-lines-v1:sha256:8a50db7e11e39ec71cdfef6e23cc8ce307168496ba499ec653547431c429b0dd:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODIxNGZhMGQ1NmNmNzViZWRlMDI4NjQwYjI2ZDcwZTQ0ZDU5MDEzNDUxZDJjMjYwOTM0MWM4YWY4ODIxYzA0ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGMwMWQ5OWM2N2JkZDM2NzI3MTFiZjc1OThmNWNlY2YwYjIxMjUxZmYzZmFkNTU3Y2JkYTY4OWE2NDE0ZGNiYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_a22bf539170f4b4c8e326b31c3cebf99",
+      "statement": "ConfigurationProviderServiceTest pins the ConfigurationHelper-backed discovery of /api/configuration against the real ArDoCo dependency without any Spring context: it instantiates ConfigurationProviderService directly, asserts getDefaultConfiguration() does not throw and the returned map is non-empty, and prints each entry as key = value, so the test output doubles as a human-readable list of the current ArDoCo defaults.",
+      "evidence": [
+        {
+          "resource": "repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/service/ConfigurationProviderService.java#L27-L31",
+          "version": "repo-lines-v1:sha256:8a50db7e11e39ec71cdfef6e23cc8ce307168496ba499ec653547431c429b0dd:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODIxNGZhMGQ1NmNmNzViZWRlMDI4NjQwYjI2ZDcwZTQ0ZDU5MDEzNDUxZDJjMjYwOTM0MWM4YWY4ODIxYzA0ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGMwMWQ5OWM2N2JkZDM2NzI3MTFiZjc1OThmNWNlY2YwYjIxMjUxZmYzZmFkNTU3Y2JkYTY4OWE2NDE0ZGNiYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSJ9"
+        },
+        {
+          "resource": "repo://src/test/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/service/ConfigurationProviderServiceTest.java#L17-L20",
+          "version": "repo-lines-v1:sha256:6054c854b889bc63adb8d6a9261d80562db0491bb70cb668dc9dc08250cadc31:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTJjZjEzNWFhMzEwODVlOGY4NTBiNGY2NzE3NTZiNjA2MzhmN2E3YWU1YzQyMzY4OTdlMDVhMjYyZTBkMjNhYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjI2YzVhZDBkNDRiNWQ0Zjk0ZDg4ZWZiMjFiNWFiZDQxMGI1ZWYxMjVmNTc1NTJkMzk3NjJkYmZjMWVmZmUyZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_076c2aad2a864c68bca30f12a29d474e",
+      "statement": "WebConfigCorsTest pins the WebConfig MVC configuration in a minimal MockMvc context (registering a TestConfig that imports WebConfig together with ModelFormatTypeConverter and a dummy /api/ardocode controller, without Redis or an ArDoCo pipeline, with cors.allowed-origins set per test via TestPropertyValues): a CORS preflight from an allowed origin is answered with the echoed Access-Control-Allow-Origin plus Access-Control-Allow-Methods GET,POST and no Access-Control-Allow-Credentials header; a foreign origin, a lookalike of the subdomain pattern (https://ardoco.de.evil.example, https://evilardoco.de), and a disallowed method (DELETE) are rejected with 403; a request from https://tv.ardoco.de matches the https://*.ardoco.de pattern on both preflight and actual POST; and with cors.allowed-origins empty no CORS headers are emitted.",
+      "evidence": [
+        {
+          "resource": "repo://src/test/java/edu/kit/kastel/mcse/ardoco/tlr/rest/WebConfigCorsTest.java#L28-L113",
+          "version": "repo-lines-v1:sha256:1eedcb926ca95dfc85aed55bc95ec113c04130bc50526c106b6abdafc626421d:eyJzZWxlY3RlZExpbmVDb3VudCI6ODYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk4YWFkM2I4YzVmYWJlOTg2MTk2MzYxMmI3ZGVjNzJiNGE4NmI2ZDk2ZTAyNzc4OTVlY2RlMDQzY2E2Y2MzYjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f285f16ed81242a5a0b2c0c4a2b3d309",
+      "statement": "The four ArDoCo dependencies are resolved at the inherited snapshot property ${ardoco.version}, which the REST pom does not define: io.github.ardoco:rest (2.1.0-SNAPSHOT) is a child of the ArDoCo parent POM io.github.ardoco:parent:2.3.0-SNAPSHOT and inherits ardoco.version from it, so the REST layer tracks the ArDoCo codebase one snapshot bump at a time.",
+      "evidence": [
+        {
+          "resource": "repo://pom.xml#L36-L56",
+          "version": "repo-lines-v1:sha256:74534ea6cb7f5970505b6d158f5e035b58fb3c4268f5c5b5159a5d07083e9f56:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzZTBhNmFkODYyNTI5OTNkZjliMjJiOTc2NDk1ODE5NjY3MTdlYTJjMTJmYmZkYTM0MGM0ODM2YzMzZDQ5ZDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5ZjcyNmM4MzRjYzE0OGM2YjM3Y2JkM2NlMjk3NjQ0MjAxZjEwM2M2Y2MzMzY5YzgyMDY2N2QxZDM5YWM5OTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI2N2U2ZmYzMWFhMzAyM2E2ZWQ5OTRhNmZkZWM2ODJkNmZhOWRkOGIwZGU1NzJlYTg1YWQ0NDAwODliNDExZDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc3Y2NmMmZlNjQ4OGE0MTdjNWEyZTRlMzFmZjAzODJhYTdkN2RkZmVkM2IzOThmMTRiNzNmYjViODkwOGNkMjQifQ"
+        },
+        {
+          "resource": "repo://pom.xml#L4-L12",
+          "version": "repo-lines-v1:sha256:6bbb138f98c7e293e885718939e4b9a786051ccc9ef46353592a00d99377c309:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGI4MjQ3M2Y0NTk0YjljMzI0M2RjYzg5Zjg1OGFmYjEzMjUzZmJlYzYwOTcxODlkYTk2YTQ4MjRlNjE5MzIyZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTNiYjMyODQ5OGNlZjAzMTYyYmViYzFjMTg4MWZiNmQ0ZjEzMmZmYTMwMmI3M2RkYmJkNmE4MzBlNzM3M2MzNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmNjYjljN2EzOTJmMjU3YjRjNjA2MjQxYjNjZWQ3ZjRiYjNiYTI3YjYwZGZhNWE1NzVjYjc3NTZlOTI5ZWE4ZSJ9"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-23T17:33:36.087Z"
+    "at": "2026-11-30T18:34:04.256Z"
   }
 }

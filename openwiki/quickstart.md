@@ -2,7 +2,7 @@
 type: "Reference"
 title: "OpenWiki quickstart"
 openwiki_generated: true
-description: "Entry point for coding agents: one-paragraph system summary, task-routing map into the wiki hierarchy, the key conventions (request-ID hashing, Redis persistence, async execution, CORS origin allowlist), and the generated-wiki maintenance note needed before touching code."
+description: "Entry point for coding agents: one-paragraph system summary, task-routing map into the wiki hierarchy, the key conventions (request-ID hashing, Redis persistence, async execution, CORS origin-pattern allowlist, ConfigurationHelper-backed /api/configuration), and the generated-wiki maintenance note needed before touching code."
 tags: [quickstart, overview, ardoco-rest, task-routing, cors]
 sources:
   - id: openwiki-source-6d3ac2bdfb0e76882a670989
@@ -23,6 +23,8 @@ sources:
     resource: repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/controller/ArCoTLController.java
   - id: openwiki-source-973f8fea30d6b321ca0bc401
     resource: repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/controller/ArDoCodeController.java
+  - id: openwiki-source-8b2a97197949b86658884bf4
+    resource: repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/controller/ConfigurationProviderController.java
   - id: openwiki-source-c909e387f9efb6c793afd176
     resource: repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/controller/InconsistencyController.java
   - id: openwiki-source-868d81e0a1f2a13b4e9c338d
@@ -49,6 +51,8 @@ sources:
     resource: repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/service/AbstractRunnerTLRService.java
   - id: openwiki-source-2984eaa5e09fa7135d8b477a
     resource: repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/service/AbstractService.java
+  - id: openwiki-source-c7cab41393f5428b55d377f6
+    resource: repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/service/ConfigurationProviderService.java
   - id: openwiki-source-dcb821af11b2c9f3ac31b92e
     resource: repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/service/ResultService.java
   - id: openwiki-source-61ecae979de37af2235b7f98
@@ -61,10 +65,10 @@ sources:
     resource: repo://src/main/resources/application-local.properties
   - id: openwiki-source-ece093ad10b91f3da0b7e34f
     resource: repo://src/main/resources/application.properties
-generated: { by: "openwiki/0.9.0", at: "2026-11-23T17:33:36.087Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T18:34:04.256Z" }
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-23T17:33:36.087Z
+    at: 2026-11-30T18:34:04.256Z
 ---
 
 # OpenWiki quickstart
@@ -110,6 +114,10 @@ and retrieved later through the shared result endpoints with 200/202 semantics.
   raw-JSON string back and re-parses it with `JsonMapper.readTree`, manually extracting the
   `traceLinks` and `inconsistencies` arrays into the `ArDoCoApiResult` DTO, so the payload shape of
   `ArDoCoApiResult` is defined by the converter-produced JSON, not by bean deserialization.
+- **`/api/configuration` is a thin pass-through to ArDoCo.** `ConfigurationProviderController` serves
+  `GET /api/configuration`, with `ConfigurationProviderService` delegating to ArDoCo's
+  `ConfigurationHelper.getDefaultConfigurationOptions().castToSortedMap()` — no local reflection
+  scan, so the exposed defaults track the ArDoCo library directly.
 - **Jackson 3 with legacy annotations on response DTOs.** JSON handling uses `tools.jackson`
   (Jackson 3): controllers and services inject `tools.jackson.databind.json.JsonMapper`, converters
   use `JsonMapper.shared()`, and `AbstractController.parseAdditionalConfigs` catches
@@ -117,12 +125,14 @@ and retrieved later through the shared result endpoints with 200/202 semantics.
   (`ArdocoResultResponse`, `ArDoCoApiResult`, `ErrorResponse`) still carry
   `com.fasterxml.jackson.annotation` annotations, which Jackson 3 retains for compatibility.
 - **Temporary files are created during request handling and cleaned up after pipeline execution.**
-- **Browser access is gated by a CORS origin allowlist.** `WebConfig` reads `cors.allowed-origins`
-  (comma-separated; default `https://ardoco.de`, override via the `CORS_ALLOWED_ORIGINS`
-  environment variable) and registers a single CORS mapping for `/api/**` that allows only `GET`
-  and `POST` with credentials disabled; an empty value disables CORS entirely. The `local` profile
-  additionally allows `http://localhost:3000` and `http://localhost:8000` for a locally served web
-  frontend.
+- **Browser access is gated by a CORS origin-pattern allowlist.** `WebConfig` reads
+  `cors.allowed-origins` as comma-separated origin *patterns* (entries trimmed, empties dropped)
+  and passes them to `allowedOriginPatterns` on a single CORS mapping for `/api/**` that allows
+  only `GET` and `POST` with credentials disabled; an empty value disables CORS entirely. The
+  shipped default is `https://ardoco.de,https://*.ardoco.de` (wildcard subdomains supported,
+  override via the `CORS_ALLOWED_ORIGINS` environment variable), and the `local` profile adds
+  `http://localhost:3000` and `http://localhost:8000` on top of the wildcard default for a locally
+  served web frontend.
 
 ## Task-routing map
 
@@ -136,10 +146,10 @@ their own index page.
 - [Workflow: result retrieval and waiting](workflows/result-retrieval.md) — the retrieval modes, wait budget, and the 202 convention
 - [Request IDs and result caching](concepts/request-ids-and-caching.md) — how IDs are built, why configs are not hashed, and the resulting dedup and TTL semantics
 - [Response and error model](concepts/response-and-error-model.md) — both response schemas and the exception-to-HTTP-status mapping
-- [ArDoCo runner integration](integrations/ardoco-runners.md) — how the REST layer binds to the external ArDoCo runner classes and configurations
+- [ArDoCo runner integration](integrations/ardoco-runners.md) — how the REST layer binds to the external ArDoCo runner classes and configurations, including the `ConfigurationHelper`-backed `/api/configuration` endpoint
 - [Redis persistence integration](integrations/redis.md) — the persistence boundary, connection setup, and TTL configuration
-- [Operations](operations.md) — building, running, deploying, and observing the service, including the Renovate-based dependency automation
-- [Testing](testing.md) — which suites cover what and what to run after a change, including the `WebConfigCorsTest` MockMvc preflight suite
+- [Operations](operations.md) — building, running, deploying, and observing the service, including the Renovate-based dependency automation and the origin-pattern CORS configuration
+- [Testing](testing.md) — which suites cover what and what to run after a change, including the `WebConfigCorsTest` MockMvc preflight suite (now covering subdomain patterns and lookalike rejection)
 
 ## If you are changing the code
 
@@ -151,7 +161,7 @@ Use the routing map above, then verify changes in the relevant layer:
 - Retrieval, polling, or timeout behavior: [Workflow: result retrieval and waiting](workflows/result-retrieval.md)
 - Redis or persistence changes: check TTL behavior and the `DatabaseAccessor` abstraction via [Redis persistence integration](integrations/redis.md)
 - JSON handling or response DTO changes: [Response and error model](concepts/response-and-error-model.md) and the stored-result re-parse path in [Workflow: result retrieval](workflows/result-retrieval.md)
-- CORS or browser-access changes: the CORS convention above, the configuration details in [Operations](operations.md), and the preflight suite in [Testing](testing.md)
+- CORS or browser-access changes: the origin-pattern CORS convention above, the configuration details in [Operations](operations.md), and the preflight suite in [Testing](testing.md)
 - Layering/structure invariants: [Architecture](architecture.md), enforced partly by `ArchitectureTest`
 - Operations changes (build, Docker, CI, Renovate automation): update [Operations](operations.md) and `HELP.md` if run instructions change
 - Tests: see [Testing](testing.md) for the relevant suites

@@ -6,7 +6,7 @@ tags: [architecture, layering, controller-service-repository, async-execution, r
 openwiki_generated: true
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-23T17:33:36.087Z
+    at: 2026-11-30T18:34:04.256Z
 sources:
   - id: openwiki-source-aed92bcc8ea721affa9f52be
     resource: repo://architecture_decisions.md
@@ -76,7 +76,7 @@ sources:
     resource: repo://src/main/resources/application.properties
   - id: openwiki-source-38d559d093403a874d5a302e
     resource: repo://src/test/java/edu/kit/kastel/mcse/ardoco/tlr/rest/WebConfigCorsTest.java
-generated: { by: "openwiki/0.9.0", at: "2026-11-23T17:33:36.087Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T18:34:04.256Z" }
 ---
 
 # Architecture
@@ -91,9 +91,11 @@ ArDoCo REST is a layered Spring Boot application built around a consistent contr
 
 ### CORS for /api/** browser clients
 
-`WebConfig` reads the `cors.allowed-origins` property as a comma-separated list of origins, trimming each entry and filtering out empty ones. When at least one origin remains, it registers a CORS mapping for `/api/**` that allows exactly those origins, only the methods `GET` and `POST`, and sets `allowCredentials(false)`; when the list is empty, no CORS mapping is registered at all, so cross-origin browser calls are simply not answered with CORS headers. The default in `application.properties` is `https://ardoco.de`, and the `local` profile adds localhost origins for a locally served web frontend; operators can override the property through the `CORS_ALLOWED_ORIGINS` environment variable (Spring relaxed binding).
+`WebConfig` reads the `cors.allowed-origins` property as a comma-separated list of origin **patterns**, trimming each entry and filtering out empty ones. When at least one entry remains, it registers a CORS mapping for `/api/**` with `allowedOriginPatterns(...)` — not plain origin matching — so wildcard patterns such as `https://*.ardoco.de` accept any subdomain (e.g. `https://tv.ardoco.de`) while rejecting lookalikes like `https://ardoco.de.evil.example` or `https://evilardoco.de`. The mapping allows only the methods `GET` and `POST` and sets `allowCredentials(false)`; when the list is empty, no CORS mapping is registered at all, so cross-origin browser calls are simply not answered with CORS headers.
 
-`WebConfigCorsTest` pins this behavior down with MockMvc preflight (`OPTIONS` + `Origin` + `Access-Control-Request-Method`) requests against a dummy `/api/ardocode/start` controller: a preflight from an allowed origin is answered `200 OK` with `Access-Control-Allow-Origin` echoing the origin, `Access-Control-Allow-Methods: GET,POST`, and no `Access-Control-Allow-Credentials` header; a preflight from a foreign origin is rejected with `403 Forbidden` and no allow-origin header; a preflight requesting the disallowed method `DELETE` is likewise rejected; and with no origins configured, no `Access-Control-Allow-Origin` header is emitted at all. The suite details live in [Testing](testing.md).
+The shipped default in `application.properties` is `https://ardoco.de,https://*.ardoco.de`, and the `local` profile extends that list with `http://localhost:3000` and `http://localhost:8000` for a locally served web frontend. Operators can override the property through the `CORS_ALLOWED_ORIGINS` environment variable (Spring relaxed binding).
+
+`WebConfigCorsTest` pins this behavior down with MockMvc preflight (`OPTIONS` + `Origin` + `Access-Control-Request-Method`) requests against a dummy `/api/ardocode/start` controller: a preflight from an allowed origin is answered `200 OK` with `Access-Control-Allow-Origin` echoing the origin, `Access-Control-Allow-Methods: GET,POST`, and no `Access-Control-Allow-Credentials` header; a preflight from a foreign origin is rejected with `403 Forbidden` and no allow-origin header; a preflight requesting the disallowed method `DELETE` is likewise rejected; a subdomain matching the configured `https://*.ardoco.de` pattern is accepted on both preflight and actual POST, while lookalike origins are rejected; and with no origins configured, no `Access-Control-Allow-Origin` header is emitted at all. The suite details live in [Testing](testing.md).
 
 ## Layering overview
 
@@ -138,7 +140,7 @@ Each ArDoCo runner is represented by one controller with a `/start` and a `/star
 
 ### Retrieval and utility controllers
 
-`ResultController` exposes `/api/get-result/{id}` and `/api/wait-for-result/{id}`. These endpoints are cross-family: because IDs embed the `TraceLinkType` prefix and `TraceLinkType.fromId` matches on that prefix, any family's result can be retrieved through these two endpoints regardless of which start endpoint produced it. Three auxiliary controllers complete the HTTP surface: `HomeController` redirects `/` to the Swagger UI, `HealthController` serves `/api/health` (a plain "OK" body, complemented by the actuator health endpoint), and `ConfigurationProviderController` serves `/api/configuration`, where `ConfigurationProviderService` uses reflection over `AbstractConfigurable` subclasses to return ArDoCo's default configuration keys and values — a map clients can feed back as `additionalConfigs`.
+`ResultController` exposes `/api/get-result/{id}` and `/api/wait-for-result/{id}`. These endpoints are cross-family: because IDs embed the `TraceLinkType` prefix and `TraceLinkType.fromId` matches on that prefix, any family's result can be retrieved through these two endpoints regardless of which start endpoint produced it. Three auxiliary controllers complete the HTTP surface: `HomeController` redirects `/` to the Swagger UI, `HealthController` serves `/api/health` (a plain "OK" body, complemented by the actuator health endpoint), and `ConfigurationProviderController` serves `/api/configuration`, where `ConfigurationProviderService` delegates to `ConfigurationHelper.getDefaultConfigurationOptions()` from `edu.kit.kastel.mcse.ardoco.core.execution` and returns its sorted map of ArDoCo's default configuration keys and values — a map clients can feed back as `additionalConfigs`.
 
 ## Service layer
 
@@ -246,7 +248,7 @@ See [Workflow: result retrieval and waiting](workflows/result-retrieval.md) for 
 - Async execution is enabled at the application level; pipeline dispatch uses `CompletableFuture.supplyAsync`.
 - DataSource auto-configuration is excluded, matching the Redis-backed architecture.
 - Stored results have a 24-hour TTL (`redis.time-to-live.hours`), and result waits time out after `tlr.timeout.seconds` (60 s).
-- CORS for `/api/**` is opt-in through `cors.allowed-origins` (default `https://ardoco.de`; GET and POST only, no credentials); an empty list disables CORS entirely.
+- CORS for `/api/**` is opt-in through `cors.allowed-origins`, a comma-separated list of origin **patterns** (e.g. `https://*.ardoco.de`; default `https://ardoco.de,https://*.ardoco.de`; GET and POST only, no credentials); an empty list disables CORS entirely.
 - `/api/health` and `/actuator/health` serve as health checks.
 
 ## Key source files
