@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:3da5e758ce4a5fc3a597d971407beb8b3924ed8dccb87f3a48fa78002368744d",
+  "pageVersion": "sha256:a1548579acf2b91a20600892dfdf4b693a7a80e8a2bdd93557cfac8e8f3fc028",
   "claims": [
     {
       "id": "claim_7e93b455b92a42f9be6230fa99851960",
@@ -196,11 +196,11 @@
     },
     {
       "id": "claim_9374921e639740488bc10876b959d203",
-      "statement": "JSON handling is Jackson 3 (tools.jackson): controllers, services, and converters use tools.jackson.databind.json.JsonMapper (JsonMapper.shared() in converters) and AbstractController.parseAdditionalConfigs catches tools.jackson.core.JacksonException, while the response DTOs (ArdocoResultResponse, ArDoCoApiResult, ErrorResponse) keep com.fasterxml.jackson.annotation annotations, which Jackson 3 continues to honor; the Spring Boot dependency management (spring-boot-dependencies BOM) supplies these versions on top of the ardoco parent POM.",
+      "statement": "JSON handling is Jackson 3 (tools.jackson): controllers, services, and converters use tools.jackson.databind.json.JsonMapper (JsonMapper.shared() in converters) and AbstractController.parseAdditionalConfigs catches tools.jackson.core.JacksonException, while the response DTOs (ArdocoResultResponse, ArDoCoApiResult, ErrorResponse) keep com.fasterxml.jackson.annotation annotations, which Jackson 3 continues to honor; the Spring Boot dependency management (spring-boot-dependencies 4.1.2 BOM imported in pom.xml) supplies these versions on top of the ardoco parent POM.",
       "evidence": [
         {
-          "resource": "repo://pom.xml#L6-L33",
-          "version": "repo-lines-v1:sha256:b331afd1b8e6e88888cd4db0f05e1f2052370b7eb438340b1da44ce1097acec7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjNjk0Nzk4YTFkODY0ZGEzYWU2NmIyMDY2YTIxZTM4NzVkNmZiOWUzMjdjNzE0YmI3MzhmNDY1ZGI2MDdkN2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhM2VhYjllNjk5YWVmYjU0MTM5ZTYyMzU0ZmMwYTE4ODU1NzQ0Njc3Yjk2NmIyYmYwYTRhNmEyYjcwM2E5YWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2MDJlMTIyYzcwOGZiNTNmNTViZGU2NzVkMDRmNDM4MGQwN2E1OTY3ZTg5NDAzNjA1MDc4ODVkNGIzZTk1MTIifQ"
+          "resource": "repo://pom.xml#L15-L25",
+          "version": "repo-lines-v1:sha256:193483f51b97c14be7ab6ef51344751e3e42496d2130c428d8979b11ebe401d7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzNjIzZmUzMTFhMzIwMjI4ZDk3NTBlYmU5ZjIyMTU4YmUwOTcyOGNiNTIyYzlkMzVjM2I3YTU2MjZjZjEyNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlYzZmNzg2YjUzZjUxMzVjZGYxMWY5NWZiZTk1Y2I2N2EzN2FhNzI3OWIzYzRmZjI3NjdiZjJhZDY1NTBjZGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMzMDU2OGM1ODY2N2E0NDEyZTFlZmNjMTU4OGI4MWI2NWIwYmE1YTU2NGM5ZWQ1OGQzOTZkODkwMDU4NTNmNWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJiMGViNzdjY2JmMmQyY2RmMzQ4ZmYyOGQ3MWY4ZDg2ODBjYTQzZWQyNGY3ZTA4ZGYwZjkzNTkwM2E2YTA0NmMifQ"
         },
         {
           "resource": "repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/api_response/ArdocoResultResponse.java#L1-L10",
@@ -218,7 +218,7 @@
     },
     {
       "id": "claim_761443708ebe41909cd7de3c4dc7ba32",
-      "statement": "Browser CORS access is gated by WebConfig: it reads cors.allowed-origins as a comma-separated list (entries trimmed, empties dropped; default https://ardoco.de in application.properties, overridable via the CORS_ALLOWED_ORIGINS environment variable) and, when at least one origin remains, registers a single CORS mapping for /api/** allowing only GET and POST with credentials disabled; an empty value disables CORS entirely, and the local Spring profile additionally allows the localhost origins http://localhost:3000 and http://localhost:8000.",
+      "statement": "Browser CORS access is gated by WebConfig: it reads cors.allowed-origins as comma-separated origin PATTERNS (entries trimmed, empties dropped) and, when at least one remains, registers a single CORS mapping for /api/** via allowedOriginPatterns allowing only GET and POST with credentials disabled; an empty value disables CORS entirely. The shipped default in application.properties is https://ardoco.de,https://*.ardoco.de (overridable via the CORS_ALLOWED_ORIGINS environment variable with Spring relaxed binding), and the local Spring profile adds http://localhost:3000 and http://localhost:8000 on top of that wildcard default.",
       "evidence": [
         {
           "resource": "repo://README.md#L10-L16",
@@ -230,17 +230,31 @@
         },
         {
           "resource": "repo://src/main/resources/application-local.properties#L1-L4",
-          "version": "repo-lines-v1:sha256:b3e423ecb70c50cc7bd6922d6220e046e8c08bf1c7b9e2f1ace72560ca8aafe0:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjhmMjc1MjhjNDc1ZjE4NjNjMTkxMDBkMTQwMzM5ODdjMTIyNTJmYzE5YjQzZDFjNWExMTY5ZjZkNWRlZGU2NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWFmNzZmNDY0NjcyMjllM2QxNjY5ZDBhYzNlZGYxZThkMTI1ZGMzZmQxYWU5NzAzMzRkODgwOTMyYmJmODgxMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+          "version": "repo-lines-v1:sha256:0d5d12c534c3f6f817c9832ec205377172d7dd8f83305e36408b6c30e17aef89:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjhmMjc1MjhjNDc1ZjE4NjNjMTkxMDBkMTQwMzM5ODdjMTIyNTJmYzE5YjQzZDFjNWExMTY5ZjZkNWRlZGU2NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2M2YzhmOTNhYWI1M2YyMzY5ZmMwMjYxYmNhNWE3OWQ3YjUxMTIzY2MyYzM3NzBmMjk2MmFhNTdlODM5M2VhOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         },
         {
           "resource": "repo://src/main/resources/application.properties#L23-L25",
-          "version": "repo-lines-v1:sha256:95db3c81d1f2f3ccd0cc0e6daa17543e4d9beea35a36a97d8b815b81130165d3:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2EzY2U3NjUzYjBhYjRjMjM5NTUzYTY3YmFjMzNhODViZmYwNWJhMDhhYzAxNmQ4YzFmMWFhOTM3ODU4ZjY2MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjhhNWIyNWY1MzM3MmIyMWMzY2M5NTcyZjRmZDc3NmM4NmUxYzc0ZDU4MTViOTM5ZmMxZGU2NTU4OTE2NGJmNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzU1ODE0NDY3ZjE1MTVhMjdjZDAxZWRkYmI2ZTVhZjYyNjgxMzE5YWRlZDI5ZWNjODYyYzQxMjEyZGNkMWMwZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+          "version": "repo-lines-v1:sha256:2662e0b1c5f5ecde482d595467c37ce290b651d86721c1793a5cdcbd6029f759:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmVhMTdkZjczNDM1ZjE1MjNmMzIwZGM1NWUxNzViZDg2YzNjMjZhMGM3Yjk1ZTUwZDk1ZmRlY2Y3MjE1NzY5YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTRiOTA1ZTMwNTcxNDA5YzM4MTI2MmVkMDE0MDE3MTBjMDBmMmZmNzZlZDYzMzI3ODljMTI2ZmMzZWI4YjY5YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzU1ODE0NDY3ZjE1MTVhMjdjZDAxZWRkYmI2ZTVhZjYyNjgxMzE5YWRlZDI5ZWNjODYyYzQxMjEyZGNkMWMwZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_7eddf855ae794927ac622b3fb87b781e",
+      "statement": "The ConfigurationProviderController exposes GET /api/configuration as a thin pass-through to ArDoCo: ConfigurationProviderService.getDefaultConfiguration() delegates to ArDoCo's ConfigurationHelper.getDefaultConfigurationOptions().castToSortedMap() rather than performing its own reflection scan, so the exposed default configuration tracks the ArDoCo library directly.",
+      "evidence": [
+        {
+          "resource": "repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/controller/ConfigurationProviderController.java#L32-L46",
+          "version": "repo-lines-v1:sha256:27554c679eab18918ca25c3352bf66dfc72200f7bdc680d5d0d434bec072bcea:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVhOTZlOWYyODkyZGQ3ZDhhZDNjZjA1ZGE3YjM5YmM4OTllY2NlYTcwYmQ5Nzc2ZmUzYTJlODE0YWZiNmU3OTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/service/ConfigurationProviderService.java#L24-L32",
+          "version": "repo-lines-v1:sha256:5446b895de3a74be5a46818f536014be8a0a8ae2dad414d22e1543dc86199b9a:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjE4ZWY2MjI5MDRjMTIzYjIwOWYzYTcyOWNiOWJhNGExODhhOWMyZmZiNTE4M2FhNDk0ZGMwNDUwOTc0N2U2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWUyYjllMjFmZGM4NmZjMmMyZWU0NDcyMTg1ZDY3NjQ2N2JkZDFjYmYyZTI0YjRkYzY0NGFiMWFiYjMzMjU0NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-23T17:33:36.087Z"
+    "at": "2026-11-30T18:34:04.256Z"
   }
 }
