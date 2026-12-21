@@ -16,6 +16,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import edu.kit.kastel.mcse.ardoco.tlr.rest.api.exception.ArdocoException;
@@ -60,8 +61,9 @@ public class LissaEvaluationConfigurationFactory {
 
         EvaluationConfiguration config = buildDefaults(preset);
 
-        if (additionalConfigJson != null) {
-            config = applyOverrides(config, additionalConfigJson);
+        EvaluationConfiguration additionalConfig = parseAdditionalConfiguration(additionalConfigJson);
+        if (additionalConfig != null) {
+            config = applyOverrides(config, additionalConfig);
         }
 
         // Guarantee: request-derived fields always win, regardless of what applyOverrides did above.
@@ -101,19 +103,7 @@ public class LissaEvaluationConfigurationFactory {
      * {@code target_artifact_provider} nodes, even if present in {@code additionalConfig}, are
      * deliberately never read here — see the caller for where those are enforced instead.
      */
-    private EvaluationConfiguration applyOverrides(EvaluationConfiguration base, String additionalConfigJson) {
-
-        EvaluationConfiguration additionalConfig;
-        try {
-            if (mapper.readTree(additionalConfigJson).isEmpty()) {
-                return base;
-            }
-            additionalConfig = mapper.readValue(additionalConfigJson, EvaluationConfiguration.class);
-        } catch (JsonProcessingException e) {
-            logger.warn("Failed to parse additional LiSSA configuration JSON; using defaults. Error: {}", e.getMessage());
-            return base;
-        }
-
+    private EvaluationConfiguration applyOverrides(EvaluationConfiguration base, EvaluationConfiguration additionalConfig) {
         EvaluationConfiguration result = base;
         result = result.withSourcePreprocessor(orDefault(additionalConfig.sourcePreprocessor(), base.sourcePreprocessor()))
                 .withTargetPreprocessor(orDefault(additionalConfig.targetPreprocessor(), base.targetPreprocessor()))
@@ -130,6 +120,32 @@ public class LissaEvaluationConfigurationFactory {
         }
 
         return result;
+    }
+
+    /**
+     * @return the parsed configuration, or null if none (null, blank or an empty object) was given
+     * @throws IllegalArgumentException if it is not a JSON object matching LiSSA's configuration schema
+     */
+    private @Nullable EvaluationConfiguration parseAdditionalConfiguration(@Nullable String additionalConfigJson) {
+        if (additionalConfigJson == null || additionalConfigJson.isBlank()) {
+            return null;
+        }
+        try {
+            JsonNode node = mapper.readTree(additionalConfigJson);
+            if (node == null || !node.isObject()) {
+                logger.warn("Invalid LiSSA configuration: Expected a JSON object.");
+                return null;
+            }
+
+            if (node.isEmpty()) {
+                return null;
+            }
+
+            return mapper.readValue(additionalConfigJson, EvaluationConfiguration.class);
+        } catch (JsonProcessingException e) {
+            logger.warn("Failed to parse additional LiSSA configuration JSON; using defaults. Error: {}", e.getMessage());
+        }
+        return null;
     }
 
     private static <T> @Nullable T orDefault(@Nullable T override, @Nullable T defaultValue) {

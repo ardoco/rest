@@ -83,12 +83,27 @@ public final class FileConverter {
         }
 
         try {
-            Path target = directory.resolve(multipartFile.getOriginalFilename());
+            Path target = getFilePath(multipartFile, directory);
             Files.createDirectories(directory);
             multipartFile.transferTo(target);
             return target.toFile();
         } catch (IOException e) {
             throw new FileConversionException("Error occurred while transferring the MultipartFile to File: " + e.getMessage(), e);
         }
+    }
+
+    private static Path getFilePath(MultipartFile multipartFile, Path directory) {
+        String originalFilename = multipartFile.getOriginalFilename();
+        if (originalFilename == null || originalFilename.isBlank()) {
+            throw new FileConversionException("Multipart file has no usable name.");
+        }
+        Path filename = Path.of(originalFilename).getFileName();
+        if (filename == null) {
+            throw new FileConversionException("Multipart file has no usable name.");
+        }
+        if (filename.toString().equals(".") || filename.toString().equals("..")) {
+            throw new FileConversionException("Multipart file has an invalid name.");
+        }
+        return directory.resolve(filename);
     }
 }

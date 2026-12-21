@@ -57,7 +57,9 @@ public class LissaService extends AbstractService {
     private final ObjectMapper mapper = new ObjectMapper();
 
     /**
-     * Starts a LiSSA run unless its result is already known or being computed.
+     * Starts a LiSSA run unless its result is already known or being computed. A stored failure does not count as a
+     * known result: LiSSA calls external LLM providers, so failures can be transient or caused by credentials, which
+     * are not part of the ID. The failure stays retrievable until a retry overwrites it.
      *
      * @param uploadDir   directory containing the uploaded source and target files. This service takes ownership and
      *                    deletes it once it is no longer needed, whether or not a run is started.
@@ -67,21 +69,28 @@ public class LissaService extends AbstractService {
             Path uploadDir, String id, LissaConfigurationPreset preset, @Nullable String additionalConfigsJson, EnvironmentProvider environment) {
         boolean started = false;
         try {
-            if (!resultIsInDatabase(id) && !resultIsOnItsWay(id)) {
-                logger.info("Start new TLR of type {} for {}", TraceLinkType.LISSA, id);
-                CompletableFuture<ArDoCoApiResult> future = CompletableFuture.supplyAsync(() -> runPipelineAsync(sourceFiles, sourceType, targetFiles,
-                        targetType, uploadDir, id, preset, additionalConfigsJson, environment));
-                started = true;
-                currentlyRunningRequestsRepository.addRequest(id, future);
-            } else if (resultIsInDatabase(id)) {
+            if (resultIsOnItsWay(id)) {
+                return Optional.empty();
+            }
+            if (resultIsInDatabase(id) && !previousRunFailed(id)) {
                 return Optional.of(getResultFromDatabase(id));
             }
+            logger.info("Start new TLR of type {} for {}", TraceLinkType.LISSA, id);
+            CompletableFuture<ArDoCoApiResult> future = CompletableFuture.supplyAsync(() -> runPipelineAsync(sourceFiles, sourceType, targetFiles, targetType,
+                    uploadDir, id, preset, additionalConfigsJson, environment));
+            started = true;
+            currentlyRunningRequestsRepository.addRequest(id, future);
             return Optional.empty();
         } finally {
             if (!started) {
                 deleteQuietly(uploadDir);
             }
         }
+    }
+
+    private boolean previousRunFailed(String id) {
+        String stored = databaseAccessor.getResult(id);
+        return stored == null || stored.startsWith(ERROR_PREFIX);
     }
 
     private ArDoCoApiResult runPipelineAsync(List<File> sourceFiles, ArtifactType sourceType, List<File> targetFiles, ArtifactType targetType, Path uploadDir,

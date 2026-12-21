@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -39,6 +40,7 @@ import edu.kit.kastel.mcse.ardoco.tlr.rest.api.messages.ResultMessages;
 import edu.kit.kastel.mcse.ardoco.tlr.rest.api.service.LissaService;
 import edu.kit.kastel.mcse.ardoco.tlr.rest.api.service.ResultService;
 import edu.kit.kastel.mcse.ardoco.tlr.rest.api.util.HashGenerator;
+import edu.kit.kastel.sdq.lissa.ratlr.knowledge.Artifact.ArtifactType;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -164,10 +166,7 @@ public class LissaController {
             LissaService.deleteQuietly(uploadDir);
             throw e;
         }
-        List<File> inputFiles = new ArrayList<>(sourceFiles);
-        inputFiles.addAll(targetFiles);
-
-        String id = generateRequestId(inputFiles, request.projectName(), preset, request.configuration());
+        String id = generateRequestId(request, sourceFiles, targetFiles, preset);
         Optional<ArDoCoApiResult> result = service.runPipeline(sourceFiles, request.sourceArtifactType(), targetFiles, request.targetArtifactType(), uploadDir,
                 id, preset, request.configuration(), environment);
         return new PipelineStart(id, result);
@@ -182,13 +181,32 @@ public class LissaController {
         return files;
     }
 
-    private String generateRequestId(List<File> files, String projectName, LissaConfigurationPreset preset, @Nullable String additionalConfigsJson) {
-        String hash = HashGenerator.getMD5HashFromFiles(files);
-        hash += HashGenerator.getMD5HashFromString(preset.name());
-        if (additionalConfigsJson != null) {
-            hash += HashGenerator.getMD5HashFromString(additionalConfigsJson);
+    /**
+     * Derives the request ID from everything that influences the result: the preset, the configuration, and for each
+     * side its artifact type plus the name and content of every file (LiSSA uses file names as artifact IDs).
+     */
+    private String generateRequestId(LissaPipelineRequest request, List<File> sourceFiles, List<File> targetFiles, LissaConfigurationPreset preset) {
+        StringBuilder key = new StringBuilder();
+        key.append("preset=").append(preset.name()).append('\n');
+        appendSide(key, "source", request.sourceArtifactType(), sourceFiles);
+        appendSide(key, "target", request.targetArtifactType(), targetFiles);
+        String configuration = request.configuration();
+        if (configuration != null && !configuration.isBlank()) {
+            key.append("configuration=").append(configuration).append('\n');
         }
-        return TraceLinkType.LISSA.getKeyPrefix() + "-" + projectName + hash;
+        return TraceLinkType.LISSA.getKeyPrefix() + "-" + request.projectName() + HashGenerator.getMD5HashFromString(key.toString());
+    }
+
+    private static void appendSide(StringBuilder key, String side, ArtifactType type, List<File> files) {
+        key.append(side).append(".type=").append(type.name()).append('\n');
+        files.stream()
+                .sorted(Comparator.comparing(File::getName))
+                .forEach(file -> key.append(side)
+                        .append(".file=")
+                        .append(file.getName())
+                        .append(':')
+                        .append(HashGenerator.getMD5HashFromFiles(List.of(file)))
+                        .append('\n'));
     }
 
 }

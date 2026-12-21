@@ -37,7 +37,7 @@ public record LissaPipelineRequest(@Schema(description = "The name of the projec
               "classifier": {
                 "name": "reasoning_bifrost",
                 "args": {
-                  "model": "ollama/qwen3.8:27b",
+                  "model": "ollama/qwen3.8:27b"
                 }
               }
             }""";
