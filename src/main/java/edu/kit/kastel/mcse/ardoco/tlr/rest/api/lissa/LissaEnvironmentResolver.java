@@ -80,9 +80,9 @@ public class LissaEnvironmentResolver {
             throw new IllegalArgumentException(
                     "The environment must be a JSON object mapping variable names to string values, e.g. {\"OPENAI_API_KEY\": \"sk-...\"}", e);
         }
-        if (values.containsValue(null)) {
+        if (values == null || values.containsValue(null)) {
             throw new IllegalArgumentException(
-                    "The environment must be a JSON object mapping variable names to non " + "null values, e.g. {\"OPENAI_API_KEY\": \"sk-...\"}");
+                    "The environment must be a JSON object mapping variable names to non null values, e.g. {\"OPENAI_API_KEY\": \"sk-...\"}");
         }
         return values;
     }
