@@ -1,15 +1,17 @@
 ---
 type: Reference
 title: Architecture
-description: Layered controller, service, and repository design of the ArDoCo REST API, covering the AbstractController, AbstractService, and AbstractRunnerTLRService hierarchies, runner setup in controllers, and the split between in-flight tracking and durable Redis storage.
-tags: [architecture, layering, controller-service-repository, async-execution, redis, request-lifecycle]
+description: Layered controller, service, and repository design of the ArDoCo REST API, covering the AbstractController, AbstractService, and AbstractRunnerTLRService hierarchies, runner setup in controllers, application bootstrap with ApplicationConfig and WebConfig (model-format converter plus CORS for /api/**), and the split between in-flight tracking and durable Redis storage.
+tags: [architecture, layering, controller-service-repository, async-execution, redis, cors, request-lifecycle]
 openwiki_generated: true
 verified:
-  - by: openwiki/0.7.2
-    at: 2026-10-26T12:24:12.222Z
+  - by: openwiki/0.9.0
+    at: 2026-11-30T18:34:04.256Z
 sources:
   - id: openwiki-source-aed92bcc8ea721affa9f52be
     resource: repo://architecture_decisions.md
+  - id: openwiki-source-23775c3de52f3ab95a13cb8b
+    resource: repo://README.md
   - id: openwiki-source-176362edb7d4360cef66ced2
     resource: repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/api_response/ArDoCoApiResult.java
   - id: openwiki-source-db53f3b7825ef9712a7964e1
@@ -22,12 +24,18 @@ sources:
     resource: repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/controller/ArDoCodeController.java
   - id: openwiki-source-8b2a97197949b86658884bf4
     resource: repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/controller/ConfigurationProviderController.java
+  - id: openwiki-source-f6d08ba0f56a1c951c2f706a
+    resource: repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/controller/HealthController.java
+  - id: openwiki-source-332d4cbd0bf8aa0bbfa82f6b
+    resource: repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/controller/HomeController.java
   - id: openwiki-source-c909e387f9efb6c793afd176
     resource: repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/controller/InconsistencyController.java
   - id: openwiki-source-868d81e0a1f2a13b4e9c338d
     resource: repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/controller/ResultController.java
   - id: openwiki-source-f5df1fa4999bf0efe9f01e6b
     resource: repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/converter/FileConverter.java
+  - id: openwiki-source-98e8b8003b4c402c08f37fcd
+    resource: repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/converter/ModelFormatTypeConverter.java
   - id: openwiki-source-1c5a7ae3754c990399f4ebd1
     resource: repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/converter/TraceLinkConverter.java
   - id: openwiki-source-5234cb96d26784ace8285f29
@@ -60,9 +68,15 @@ sources:
     resource: repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/ApplicationConfig.java
   - id: openwiki-source-b2cbaede3bd44199cffd04ad
     resource: repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/ArDoCoRestApplication.java
+  - id: openwiki-source-bd27e22b24a569b1300c8892
+    resource: repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/WebConfig.java
+  - id: openwiki-source-c8948fffa3abb80f9c097fd5
+    resource: repo://src/main/resources/application-local.properties
   - id: openwiki-source-ece093ad10b91f3da0b7e34f
     resource: repo://src/main/resources/application.properties
-generated: { by: "openwiki/0.7.2", at: "2026-10-26T12:24:12.222Z" }
+  - id: openwiki-source-38d559d093403a874d5a302e
+    resource: repo://src/test/java/edu/kit/kastel/mcse/ardoco/tlr/rest/WebConfigCorsTest.java
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T18:34:04.256Z" }
 ---
 
 # Architecture
@@ -73,7 +87,15 @@ ArDoCo REST is a layered Spring Boot application built around a consistent contr
 
 `ArDoCoRestApplication` is annotated with `@SpringBootApplication(exclude = { DataSourceAutoConfiguration.class })`, `@EnableAsync`, and `@OpenAPIDefinition` metadata ("ARDoCo: Trace Link Recovery"). Excluding `DataSourceAutoConfiguration` means the application starts without any SQL datasource — all durable state lives in Redis (see [Redis persistence integration](integrations/redis.md)). `@EnableAsync` turns on Spring's async infrastructure at the application level, although the pipelines themselves are dispatched with `CompletableFuture.supplyAsync` inside `AbstractRunnerTLRService`, not through `@Async` handler methods.
 
-`ApplicationConfig` declares `@EnableRedisRepositories` and defines the `LettuceConnectionFactory` and `RedisTemplate` beans from the `spring.data.redis.host` and `spring.data.redis.port` properties. `WebConfig` registers `ModelFormatTypeConverter` as a Spring converter so the `inputArchitectureModelFormat` request parameter binds directly to the `ModelFormat` enum; an unknown format name surfaces as an `IllegalArgumentException`.
+`ApplicationConfig` declares `@EnableRedisRepositories` and defines the `LettuceConnectionFactory` and `RedisTemplate` beans from the `spring.data.redis.host` and `spring.data.redis.port` properties. `WebConfig` does two things: it registers `ModelFormatTypeConverter` as a Spring converter so the required `inputArchitectureModelFormat` request parameter binds directly to the `ModelFormat` enum — an unknown format name surfaces as an `IllegalArgumentException` ("Invalid architecture model type: …") that `GlobalExceptionHandler` maps to 422 — and it configures CORS for `/api/**` as described below. Default timings live in `application.properties`: `redis.time-to-live.hours=24` for stored results and `tlr.timeout.seconds=60` for bounded waits.
+
+### CORS for /api/** browser clients
+
+`WebConfig` reads the `cors.allowed-origins` property as a comma-separated list of origin **patterns**, trimming each entry and filtering out empty ones. When at least one entry remains, it registers a CORS mapping for `/api/**` with `allowedOriginPatterns(...)` — not plain origin matching — so wildcard patterns such as `https://*.ardoco.de` accept any subdomain (e.g. `https://tv.ardoco.de`) while rejecting lookalikes like `https://ardoco.de.evil.example` or `https://evilardoco.de`. The mapping allows only the methods `GET` and `POST` and sets `allowCredentials(false)`; when the list is empty, no CORS mapping is registered at all, so cross-origin browser calls are simply not answered with CORS headers.
+
+The shipped default in `application.properties` is `https://ardoco.de,https://*.ardoco.de`, and the `local` profile extends that list with `http://localhost:3000` and `http://localhost:8000` for a locally served web frontend. Operators can override the property through the `CORS_ALLOWED_ORIGINS` environment variable (Spring relaxed binding).
+
+`WebConfigCorsTest` pins this behavior down with MockMvc preflight (`OPTIONS` + `Origin` + `Access-Control-Request-Method`) requests against a dummy `/api/ardocode/start` controller: a preflight from an allowed origin is answered `200 OK` with `Access-Control-Allow-Origin` echoing the origin, `Access-Control-Allow-Methods: GET,POST`, and no `Access-Control-Allow-Credentials` header; a preflight from a foreign origin is rejected with `403 Forbidden` and no allow-origin header; a preflight requesting the disallowed method `DELETE` is likewise rejected; a subdomain matching the configured `https://*.ardoco.de` pattern is accepted on both preflight and actual POST, while lookalike origins are rejected; and with no origins configured, no `Access-Control-Allow-Origin` header is emitted at all. The suite details live in [Testing](testing.md).
 
 ## Layering overview
 
@@ -87,7 +109,7 @@ ArDoCo REST is a layered Spring Boot application built around a consistent contr
 
 ### AbstractController
 
-`AbstractController` holds the constants for the shared multipart parameters (`projectName`, `inputText`, `inputArchitectureModel`, `inputArchitectureModelFormat`, `inputCode`, `additionalConfigs`), the `TraceLinkType` and the `AbstractRunnerTLRService` for its family, and an autowired `ResultService`. It provides the shared behavior all family controllers reuse:
+`AbstractController` holds the constants for the shared multipart parameters (`projectName`, `inputText`, `inputArchitectureModel`, `inputArchitectureModelFormat`, `inputCode`, `additionalConfigs`), the `TraceLinkType` and the `AbstractRunnerTLRService` for its family, and autowired `ResultService` and Jackson `JsonMapper` beans. It provides the shared behavior all family controllers reuse:
 
 - `handleRunPipeLineResult(runner, requestId, inputFiles)` calls `service.runPipeline(...)`. If no result came back it answers `200 OK` with the message "The result is being processed and can be queried using the id."; if a cached result was returned it answers `200 OK` with the payload and "The result is ready." Both outcomes are HTTP 200 — the ID is the contract for later polling.
 - `handleRunPipelineAndWaitForResult(runner, requestId, inputFiles)` performs the same service call, then (when empty) blocks in `ResultService.waitForResult(requestId)`. It answers `200 OK` with the result when one arrives in time, otherwise `202 Accepted` with "The request timed out before the traceLinks could be retrieved. Please try querying only the result using the projectId."
@@ -118,7 +140,7 @@ Each ArDoCo runner is represented by one controller with a `/start` and a `/star
 
 ### Retrieval and utility controllers
 
-`ResultController` exposes `/api/get-result/{id}` and `/api/wait-for-result/{id}`. These endpoints are cross-family: because IDs embed the `TraceLinkType` prefix and `TraceLinkType.fromId` matches on that prefix, any family's result can be retrieved through these two endpoints regardless of which start endpoint produced it. `HomeController` redirects `/` to the Swagger UI, `HealthController` serves `/api/health`, and `ConfigurationProviderController` serves `/api/configuration`, where `ConfigurationProviderService` uses reflection over `AbstractConfigurable` subclasses to return ArDoCo's default configuration keys and values — a map clients can feed back as `additionalConfigs`.
+`ResultController` exposes `/api/get-result/{id}` and `/api/wait-for-result/{id}`. These endpoints are cross-family: because IDs embed the `TraceLinkType` prefix and `TraceLinkType.fromId` matches on that prefix, any family's result can be retrieved through these two endpoints regardless of which start endpoint produced it. Three auxiliary controllers complete the HTTP surface: `HomeController` redirects `/` to the Swagger UI, `HealthController` serves `/api/health` (a plain "OK" body, complemented by the actuator health endpoint), and `ConfigurationProviderController` serves `/api/configuration`, where `ConfigurationProviderService` delegates to `ConfigurationHelper.getDefaultConfigurationOptions()` from `edu.kit.kastel.mcse.ardoco.core.execution` and returns its sorted map of ArDoCo's default configuration keys and values — a map clients can feed back as `additionalConfigs`.
 
 ## Service layer
 
@@ -130,7 +152,7 @@ The services form a three-level inheritance structure: `AbstractService` is the 
 
 - `resultIsInDatabase(id)` — durable-storage existence check via `DatabaseAccessor.keyExistsInDatabase`.
 - `resultIsOnItsWay(id)` — in-flight check via `CurrentlyRunningRequestsRepository.containsRequest`.
-- `getResultFromDatabase(id)` — throws `IllegalArgumentException` ("No result with key … found.") when the key is absent; throws `ArdocoException` when the stored value is `null` or starts with the `ERROR_PREFIX` (`"Error: "`); otherwise re-parses the stored JSON into an `ArDoCoApiResult` by extracting its `traceLinks` and `inconsistencies` fields.
+- `getResultFromDatabase(id)` — throws `IllegalArgumentException` ("No result with key … found.") when the key is absent; throws `ArdocoException` when the stored value is `null` or starts with the `ERROR_PREFIX` (`"Error: "`); otherwise re-parses the stored JSON with the injected Jackson 3 `JsonMapper` (`jsonMapper.readTree`), manually extracting the `traceLinks` and `inconsistencies` fields into a new `ArDoCoApiResult` — a commented-out `readValue` deserialization of the whole DTO remains in the source. A parse failure is surfaced as an `ArdocoException`.
 
 ### AbstractRunnerTLRService
 
@@ -150,7 +172,9 @@ The services form a three-level inheritance structure: `AbstractService` is the 
 
 ### Concrete runner services
 
-`ArDoCodeService`, `ArCoTLService`, `SwattrService`, `TransArCService`, and `InconsistencyService` each implement `convertResultToJsonString`, converting the runner-specific trace links through `TraceLinkConverter` into the JSON payload stored in Redis. All of them store an empty `inconsistencies` array except `InconsistencyService`, which additionally converts `result.getAllInconsistencies()` through `InconsistencyConverter` and stores a populated inconsistencies array. (`TransArCService` converts `getSadCodeTraceLinks()`; the sad-code converter enriches `TransitiveTraceLink` entries with the intermediate architecture model element, which is how TransArC's transitive sad-sam-code links are represented.)
+`ArDoCodeService`, `ArCoTLService`, `SwattrService`, `TransArCService`, and `InconsistencyService` each implement `convertResultToJsonString`, converting the runner-specific trace links through `TraceLinkConverter` into the JSON payload stored in Redis. All of them store an empty `inconsistencies` array except `InconsistencyService`, which additionally converts `result.getAllInconsistencies()` through `InconsistencyConverter` and stores a populated inconsistencies array.
+
+`TransArCService` reuses the sad-code conversion (it reads `result.getSadCodeTraceLinks()`), whose `TransitiveTraceLink` handling embeds the intermediate architecture model element: `TraceLinkConverter.convertListOfSadCodeTraceLinksToJsonString` always writes `sentenceNumber`, `codeElementId`, and `codeElementName`, and adds `modelElementId` and `modelElementName` (name plus type in parentheses when a type is present) only when the link is a `TransitiveTraceLink` whose first trace link's second endpoint is an `ArchitectureEntity` — this is how TransArC's transitive sad-sam-code links are represented. The converters (`TraceLinkConverter`, `InconsistencyConverter`, `FileConverter`, `ModelFormatTypeConverter`) live in the `api/converter` package beneath the controller and service layers; the JSON-conversion rationale is documented in [architecture_decisions.md](../architecture_decisions.md).
 
 ## Repository layer
 
@@ -170,7 +194,7 @@ The persistence boundary is split into two parts with different lifetimes:
 flowchart TD
     REQ["POST start or start-and-wait with multipart form"] --> CONV["Controller converts uploads to temp files in java.io.tmpdir"]
     CONV --> CFG["parseAdditionalConfigs reads optional JSON into a sorted map"]
-    CFG --> ID["generateRequestId builds the keyPrefix plus projectName and file hash"]
+    CFG --> ID["generateRequestId builds keyPrefix plus projectName and file hash"]
     ID --> SETUP["Controller instantiates and sets up the runner with a temp output directory"]
     SETUP --> SVC["AbstractRunnerTLRService.runPipeline checks both stores"]
     SVC --> CACHE{"Result already in Redis"}
@@ -224,12 +248,14 @@ See [Workflow: result retrieval and waiting](workflows/result-retrieval.md) for 
 - Async execution is enabled at the application level; pipeline dispatch uses `CompletableFuture.supplyAsync`.
 - DataSource auto-configuration is excluded, matching the Redis-backed architecture.
 - Stored results have a 24-hour TTL (`redis.time-to-live.hours`), and result waits time out after `tlr.timeout.seconds` (60 s).
+- CORS for `/api/**` is opt-in through `cors.allowed-origins`, a comma-separated list of origin **patterns** (e.g. `https://*.ardoco.de`; default `https://ardoco.de,https://*.ardoco.de`; GET and POST only, no credentials); an empty list disables CORS entirely.
 - `/api/health` and `/actuator/health` serve as health checks.
 
 ## Key source files
 
 - `src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/ArDoCoRestApplication.java`
 - `src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/ApplicationConfig.java`
+- `src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/WebConfig.java`
 - `src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/controller/AbstractController.java`
 - `src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/controller/ResultController.java`
 - `src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/service/AbstractService.java`
@@ -239,4 +265,5 @@ See [Workflow: result retrieval and waiting](workflows/result-retrieval.md) for 
 - `src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/repository/DatabaseAccessor.java`
 - `src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/repository/RedisAccessor.java`
 - `src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/exception/GlobalExceptionHandler.java`
+- `src/test/java/edu/kit/kastel/mcse/ardoco/tlr/rest/WebConfigCorsTest.java`
 - `architecture_decisions.md`
