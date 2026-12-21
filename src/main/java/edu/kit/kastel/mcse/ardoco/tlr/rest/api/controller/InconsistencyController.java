@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.SortedMap;
 
 import org.eclipse.collections.api.map.sorted.ImmutableSortedMap;
@@ -135,8 +136,8 @@ public class InconsistencyController extends AbstractController {
         InconsistencyDetection runner = new InconsistencyDetection(projectName);
         ImmutableSortedMap<String, String> additionalConfigsImmutable = SortedMaps.immutable.withSortedMap(additionalConfigs);
 
-        runner.setUp(inputFileMap.get(TEXTUAL_DOCUMENTATION_PARAMETER), inputFileMap.get(ARCHITECTURE_MODEL_PARAMETER), modelType, additionalConfigsImmutable,
-                Files.createTempDirectory("ardoco-id").toFile());
+        runner.setUp(Objects.requireNonNull(inputFileMap.get(TEXTUAL_DOCUMENTATION_PARAMETER)), Objects.requireNonNull(inputFileMap.get(
+                ARCHITECTURE_MODEL_PARAMETER)), modelType, additionalConfigsImmutable, Files.createTempDirectory("ardoco-id").toFile());
         return runner;
     }
 

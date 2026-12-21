@@ -1,4 +1,4 @@
-/* Licensed under MIT 2024-2025. */
+/* Licensed under MIT 2024-2026. */
 package edu.kit.kastel.mcse.ardoco.tlr.rest.api.controller;
 
 import java.io.File;
@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.SortedMap;
 
 import org.eclipse.collections.api.map.sorted.ImmutableSortedMap;
@@ -137,8 +138,10 @@ public class ArCoTLController extends AbstractController {
         logger.info("Setting up Runner...");
         Arcotl runner = new Arcotl(projectName);
 
-        ArchitectureConfiguration architectureConfiguration = new ArchitectureConfiguration(inputFileMap.get(ARCHITECTURE_MODEL_PARAMETER), modelType);
-        CodeConfiguration codeConfiguration = new CodeConfiguration(inputFileMap.get(CODE_PARAMETER), CodeConfiguration.CodeConfigurationType.ACM_FILE);
+        ArchitectureConfiguration architectureConfiguration = new ArchitectureConfiguration(Objects.requireNonNull(inputFileMap.get(
+                ARCHITECTURE_MODEL_PARAMETER)), modelType);
+        CodeConfiguration codeConfiguration = new CodeConfiguration(Objects.requireNonNull(inputFileMap.get(CODE_PARAMETER)),
+                CodeConfiguration.CodeConfigurationType.ACM_FILE);
         ImmutableSortedMap<String, String> additionalConfigsImmutable = SortedMaps.immutable.withSortedMap(additionalConfigs);
 
         runner.setUp(architectureConfiguration, codeConfiguration, additionalConfigsImmutable, Files.createTempDirectory("ardoco-sam-code").toFile());
