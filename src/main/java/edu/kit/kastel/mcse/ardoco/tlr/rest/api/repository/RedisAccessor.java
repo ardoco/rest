@@ -1,11 +1,13 @@
+/* Licensed under MIT 2026. */
 package edu.kit.kastel.mcse.ardoco.tlr.rest.api.repository;
 
+import java.util.concurrent.TimeUnit;
+
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Primary;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Repository;
-
-import java.util.concurrent.TimeUnit;
 
 /**
  * Class which is responsible for accessing the Redis Database
@@ -30,7 +32,7 @@ public class RedisAccessor implements DatabaseAccessor {
     }
 
     @Override
-    public String getResult(String id) {
+    public @Nullable String getResult(String id) {
         return template.opsForValue().get(id);
     }
 

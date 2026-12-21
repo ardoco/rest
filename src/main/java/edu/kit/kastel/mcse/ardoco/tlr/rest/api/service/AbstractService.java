@@ -63,7 +63,11 @@ public abstract class AbstractService {
         }
 
         String result = databaseAccessor.getResult(id);
-        if (result == null || result.startsWith(ERROR_PREFIX)) {
+        if (result == null) {
+            // the result expired between the existence check and the lookup
+            throw new IllegalArgumentException(String.format("No result with key %s found.", id));
+        }
+        if (result.startsWith(ERROR_PREFIX)) {
             throw new ArdocoException(result);
         }
         logger.info("Result is available for {}", id);

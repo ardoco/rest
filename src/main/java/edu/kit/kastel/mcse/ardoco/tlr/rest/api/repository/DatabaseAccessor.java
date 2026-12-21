@@ -1,5 +1,7 @@
-/* Licensed under MIT 2025. */
+/* Licensed under MIT 2025-2026. */
 package edu.kit.kastel.mcse.ardoco.tlr.rest.api.repository;
+
+import org.jspecify.annotations.Nullable;
 
 /**
  * Interface for the repository of the used database to implement, allowing for easy database switching.
@@ -22,6 +24,7 @@ public interface DatabaseAccessor {
      * @param id the unique key for identifying and retrieving the result from the database
      * @return the JSON-formatted result corresponding to the provided key, or null if no result is found
      */
+    @Nullable
     String getResult(String id);
 
     /**

@@ -1,7 +1,8 @@
-/* Licensed under MIT 2024-2025. */
+/* Licensed under MIT 2024-2026. */
 package edu.kit.kastel.mcse.ardoco.tlr.rest.api.service;
 
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
@@ -70,7 +71,12 @@ public class ResultService extends AbstractService {
     private Optional<ArDoCoApiResult> waitForResultHelper(String id) {
         try {
             logger.info("Waiting for the result of {}", id);
-            return Optional.of(currentlyRunningRequestsRepository.getRequest(id).get(secondsUntilTimeout, TimeUnit.SECONDS));
+            CompletableFuture<ArDoCoApiResult> request = currentlyRunningRequestsRepository.getRequest(id);
+            if (request == null) {
+                // the request finished between the check and the lookup
+                return Optional.of(getResultFromDatabase(id));
+            }
+            return Optional.of(request.get(secondsUntilTimeout, TimeUnit.SECONDS));
         } catch (TimeoutException e) {
             logger.info("Waiting for {} took too long...", id);
             return Optional.empty();
