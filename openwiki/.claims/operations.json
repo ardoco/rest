@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a02ea3118eda32bb1bf203ae69f329a3d4a9277b0f9595f25812c2173db1f92c",
+  "pageVersion": "sha256:8f0723c91844cbafc5ba07b3876fe56ef6d02142798deae466d5b571179aaff9",
   "claims": [
     {
       "id": "claim_e41c29edde844c368f6843e280c71bb1",
@@ -22,25 +22,29 @@
     },
     {
       "id": "claim_f32faf670fec40c9bb63030af8e155f1",
-      "statement": "The four ArDoCo libraries (io.github.ardoco.core:common, io.github.ardoco.id:pipeline-id, io.github.ardoco.tlr:pipeline-tlr, io.github.ardoco.tlr:text-preprocessing) resolve at the inherited ${ardoco.version} snapshot property from the parent POM; to make those snapshots resolvable, the pom declares Maven Central plus two snapshot-only repositories (releases disabled): the Sonatype maven-snapshots repository and ardocoSnapshots, the public read-only ARDoCo GitLab group packages mirror on gitlab.kit.edu that enables resolving the ARDoCo 2.2.0-SNAPSHOT builds from the Jackson 3 migration.",
+      "statement": "The four ArDoCo libraries (io.github.ardoco.core:common, io.github.ardoco.id:pipeline-id, io.github.ardoco.tlr:pipeline-tlr, io.github.ardoco.tlr:text-preprocessing) resolve at the inherited ${ardoco.version} snapshot property, which tracks the parent POM's snapshot line — io.github.ardoco:parent is now at 2.3.0-SNAPSHOT. To make those snapshots resolvable, the pom declares Maven Central plus two snapshot-only repositories (releases disabled): the Sonatype maven-snapshots repository and ardocoSnapshots, the public read-only ARDoCo GitLab group packages mirror on gitlab.kit.edu. The GitLab mirror was introduced to resolve the ARDoCo 2.2.0-SNAPSHOT builds of the Jackson 3 migration (historical origin) and is still what makes the current ${ardoco.version} snapshot builds resolvable.",
       "evidence": [
         {
-          "resource": "repo://pom.xml#L136-L162",
-          "version": "repo-lines-v1:sha256:ad8b6c15221d08612a9f9edb6ce43fa735f5590fcc64dff26d60ec4a33ece1f6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5OTAzYTQzNDVlMTY1NTRmMGYyMzM5ZTQ1ZmRiMmZiZWY0ZmIxMjA4MzBmOTJjMDlhMjJhNjkwMzEzNDQ3ZDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0MWY0OWY2Y2Q4ZDg5ODBlNzY2MzgxNWYyOWIzODY0ZDJmYjJhZDg3YzQwZjljMjM0OWNjMTdlOTI5MTA2ZGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkODE3YTYyMDVhZWI4MTc4OTNmMDZlODExYTgzZDBlNGRlYWYzMjk3MzVhY2RhMWFlOTc2YzgwOTQ4MTg1YWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcyNTJlMzQ0NTQ5MmE1YWI1NTNiMzZlM2IxNjg5NWIyNWJiYjllOTc0YWIxYTA0MmY0ZDY4MjIyMWQyMGQ3NGQifQ"
+          "resource": "repo://pom.xml#L135-L162",
+          "version": "repo-lines-v1:sha256:65ed010432f16d4e4dfe1d6ac198a3b11d5bcd5891919fe3378313f0a13d5c4a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0ZGM3NTljMTQxYWY4YTRhYTI4NzFmNmE2YWU5MjZjNGMyYmI0YjYzOTM0YTRlMzc4NTM4MTkyYzc1MjJjMTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0MWY0OWY2Y2Q4ZDg5ODBlNzY2MzgxNWYyOWIzODY0ZDJmYjJhZDg3YzQwZjljMjM0OWNjMTdlOTI5MTA2ZGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYwY2M2MjYyYTdkZjRiOGJjM2YwNTY5ODhjNWRkM2RlYTIzYmE3OTJkYWRmYTVjOWU5NTUzNzhmZWNjNDFiYzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcyNTJlMzQ0NTQ5MmE1YWI1NTNiMzZlM2IxNjg5NWIyNWJiYjllOTc0YWIxYTA0MmY0ZDY4MjIyMWQyMGQ3NGQifQ"
         },
         {
           "resource": "repo://pom.xml#L36-L56",
           "version": "repo-lines-v1:sha256:74534ea6cb7f5970505b6d158f5e035b58fb3c4268f5c5b5159a5d07083e9f56:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzZTBhNmFkODYyNTI5OTNkZjliMjJiOTc2NDk1ODE5NjY3MTdlYTJjMTJmYmZkYTM0MGM0ODM2YzMzZDQ5ZDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5ZjcyNmM4MzRjYzE0OGM2YjM3Y2JkM2NlMjk3NjQ0MjAxZjEwM2M2Y2MzMzY5YzgyMDY2N2QxZDM5YWM5OTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI2N2U2ZmYzMWFhMzAyM2E2ZWQ5OTRhNmZkZWM2ODJkNmZhOWRkOGIwZGU1NzJlYTg1YWQ0NDAwODliNDExZDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc3Y2NmMmZlNjQ4OGE0MTdjNWEyZTRlMzFmZjAzODJhYTdkN2RkZmVkM2IzOThmMTRiNzNmYjViODkwOGNkMjQifQ"
+        },
+        {
+          "resource": "repo://pom.xml#L5-L9",
+          "version": "repo-lines-v1:sha256:2fd8c546e926137ecabdc13f51632bea3dfadea790f02290814d620868960b79:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTRhNDE0YWE2YmE1MDYyMTA2M2Y2YzhhOTQ1M2Q4MjgxMDk4MjUzNzk5YjVlMGE5ZDYxNmU5YTQ0MzgwOGVlOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGU2ZmRlYzY2ODA3YTUzODdlMDQ2ODQwNDhiY2NkNGVhY2NkYmJiOGZmNjgwZDNjOTc2ZWM4YWNkMzFjOGFhNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjkwNWY1NGU2M2U4ODJjNDA1NmMxNDk4YTdmZDQ3Y2U5OGUzYmY2ZjBkOWEzNmRhODBhNzBmZjZiOWMxNWRjMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzg1MTgxYTIxNThmODE5Mzc3NTI0YzljOTk1Mzc5ZmU3Y2VjMmRkZDI2NWVkODJjMTMzZDdjYzMwNTRkOTUyMSJ9"
         }
       ]
     },
     {
       "id": "claim_f5437c8b6b994735a282c93e9b466fc7",
-      "statement": "application.properties defines the operational knobs: Redis at 127.0.0.1:6379 with empty username/password, redis.time-to-live.hours=24, tlr.timeout.seconds=60, spring.servlet.multipart.max-file-size=200MB, management.endpoint.health.show-details=always, and management.endpoints.web.exposure.include=health (only the health actuator endpoint is exposed).",
+      "statement": "application.properties defines the operational knobs: Redis at 127.0.0.1:6379 with empty username/password, redis.time-to-live.hours=24, tlr.timeout.seconds=60, spring.servlet.multipart.max-file-size=200MB, management.endpoint.health.show-details=always, management.endpoints.web.exposure.include=health (only the health actuator endpoint is exposed), and server.tomcat.max-locale-count=20 — the cap on how many locales Tomcat parses from an Accept-Language header, with the file's own comment noting it raises Tomcat's default of 10.",
       "evidence": [
         {
-          "resource": "repo://src/main/resources/application.properties#L6-L19",
-          "version": "repo-lines-v1:sha256:13912411f7296ec0e1be2f0a8e9df2bd93a316b32e6c45543481062749964660:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0YWFiNjE3ZGI2NWVkMTQ5YzdiZjMzYzZmYzIyMWY4NmNmZjYyZmE5ZjMzMmIzNmMwMjQ3ZTAxMDg5ZWI0OGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3YzNjNmZhY2JjOWQ1NTM1NTc3ZjYwNDgwODVhOThkYmRlMjA4YjMxOTExNTJmMDE1YTkxYjEzMGNhZmVlMTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZkNzcyMjk3NDhlNDNkYzAzOWI1NjVjODNlMGFkNjZjYTE3ZmRjM2M5NGYzYWM1YWY3MGRjZjgzODZkNTVjMGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAxNDBiZjlmOGVjNzU3ZDg3NTc0Y2I3NmVkMmY0NGE1YjVjNTk5MDE4MDJlYjY3NGZkOWQ5NjJkODZiMzI3MDQifQ"
+          "resource": "repo://src/main/resources/application.properties#L6-L23",
+          "version": "repo-lines-v1:sha256:864b760ac36969771440d41f63b915352d17cf6c368441b8292189099b41e414:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0YWFiNjE3ZGI2NWVkMTQ5YzdiZjMzYzZmYzIyMWY4NmNmZjYyZmE5ZjMzMmIzNmMwMjQ3ZTAxMDg5ZWI0OGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwNmM5YTY0NGY4OWNkYTk4ODUxMGQ4MTc0NjUwZjM1ZmI3OTVjODJiNzc2YTViNDU3YjI4OGY4NDU0YzY3MGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZkNzcyMjk3NDhlNDNkYzAzOWI1NjVjODNlMGFkNjZjYTE3ZmRjM2M5NGYzYWM1YWY3MGRjZjgzODZkNTVjMGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjljYTE4ZmYzYjAyYTk0YjY4ZjVkZDVjMWQ2ZDA1NGUxYmU2MjI0YjY1OWZmOGRlNjdmYzM5MGVjMzljZjAzNTIifQ"
         }
       ]
     },
@@ -65,7 +69,7 @@
           "version": "repo-lines-v1:sha256:0d5d12c534c3f6f817c9832ec205377172d7dd8f83305e36408b6c30e17aef89:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjhmMjc1MjhjNDc1ZjE4NjNjMTkxMDBkMTQwMzM5ODdjMTIyNTJmYzE5YjQzZDFjNWExMTY5ZjZkNWRlZGU2NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2M2YzhmOTNhYWI1M2YyMzY5ZmMwMjYxYmNhNWE3OWQ3YjUxMTIzY2MyYzM3NzBmMjk2MmFhNTdlODM5M2VhOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         },
         {
-          "resource": "repo://src/main/resources/application.properties#L23-L25",
+          "resource": "repo://src/main/resources/application.properties#L25-L27",
           "version": "repo-lines-v1:sha256:2662e0b1c5f5ecde482d595467c37ce290b651d86721c1793a5cdcbd6029f759:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmVhMTdkZjczNDM1ZjE1MjNmMzIwZGM1NWUxNzViZDg2YzNjMjZhMGM3Yjk1ZTUwZDk1ZmRlY2Y3MjE1NzY5YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTRiOTA1ZTMwNTcxNDA5YzM4MTI2MmVkMDE0MDE3MTBjMDBmMmZmNzZlZDYzMzI3ODljMTI2ZmMzZWI4YjY5YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzU1ODE0NDY3ZjE1MTVhMjdjZDAxZWRkYmI2ZTVhZjYyNjgxMzE5YWRlZDI5ZWNjODYyYzQxMjEyZGNkMWMwZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         }
       ]
@@ -303,7 +307,7 @@
           "version": "repo-lines-v1:sha256:0d5d12c534c3f6f817c9832ec205377172d7dd8f83305e36408b6c30e17aef89:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjhmMjc1MjhjNDc1ZjE4NjNjMTkxMDBkMTQwMzM5ODdjMTIyNTJmYzE5YjQzZDFjNWExMTY5ZjZkNWRlZGU2NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2M2YzhmOTNhYWI1M2YyMzY5ZmMwMjYxYmNhNWE3OWQ3YjUxMTIzY2MyYzM3NzBmMjk2MmFhNTdlODM5M2VhOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         },
         {
-          "resource": "repo://src/main/resources/application.properties#L23-L25",
+          "resource": "repo://src/main/resources/application.properties#L25-L27",
           "version": "repo-lines-v1:sha256:2662e0b1c5f5ecde482d595467c37ce290b651d86721c1793a5cdcbd6029f759:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmVhMTdkZjczNDM1ZjE1MjNmMzIwZGM1NWUxNzViZDg2YzNjMjZhMGM3Yjk1ZTUwZDk1ZmRlY2Y3MjE1NzY5YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTRiOTA1ZTMwNTcxNDA5YzM4MTI2MmVkMDE0MDE3MTBjMDBmMmZmNzZlZDYzMzI3ODljMTI2ZmMzZWI4YjY5YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzU1ODE0NDY3ZjE1MTVhMjdjZDAxZWRkYmI2ZTVhZjYyNjgxMzE5YWRlZDI5ZWNjODYyYzQxMjEyZGNkMWMwZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         },
         {
@@ -361,10 +365,32 @@
           "version": "repo-lines-v1:sha256:10f5bb09721371605119f8721f2b05b255ba46688e6675821fae2bcc1580c183:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzljYmJjNjU0NjlkYjFjYTI4NDJlZmQ5N2RmN2VlMmNlNmNjMTU3MTQ4MmQwMWExOGI3OTBhMTBjN2M1MTBmMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDA1MzMxMjQwMWIxYzgxMDgzMWY2Zjc2Y2FlNDc0MzMwY2NmZDBmYjIwZjk4Mzc4NGM0NjhhY2YwMGVlOWZjNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSJ9"
         }
       ]
+    },
+    {
+      "id": "claim_8d84b4fa4a8f4636b543aef7fd8e8ed5",
+      "statement": "TomcatConfig enforces the Accept-Language locale cap: its WebServerFactoryCustomizer<ConfigurableTomcatWebServerFactory> bean reads server.tomcat.max-locale-count (defaulting to 20 when the property is absent) and applies it to every Tomcat connector via setMaxLocaleCount, raising Tomcat's built-in cap of 10 locales per header. The customizer is the sole enforcement point, so removing it silently reverts the effective limit to Tomcat's default of 10, and no profile or image layer overrides the value — application-docker.properties only rewrites spring.data.redis.host and the Dockerfile sets no server.tomcat.* property — so the 20-locale cap applies identically in every deployment and changes only through Spring's externalized property sources.",
+      "evidence": [
+        {
+          "resource": "repo://Dockerfile#L2-L14",
+          "version": "repo-lines-v1:sha256:df2f192c75c2d37c954c77f5a40cd7331f1dcd2ab8371eaf97907cb26d490d3c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwOGYxOTEwNGRjMjA2OTQxMzcwMTRjMGJiMGU0YmIwNTQ2MDM2YWFlY2YxNGU1MGZjMDRmMzVmYmVhZDUzMzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2ZTdjN2I1ZjYzMzQyMTM3MmNiOWI2OWVlZTAwMmJjYTVlZjU5YjI3YWI0ZTE3ZmY1Zjk0ZGViNDc0NzgyZTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoxLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhiZjc4ZDViNTgzZDE4MzhmMmMzYjc0YjRmNjk3Njc2MDYzOTFjYjhmMzZmNzcwZDJkODNmMTUzYmUzNmEyODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/TomcatConfig.java#L16-L26",
+          "version": "repo-lines-v1:sha256:81a44796f583e0b80e15d8a072c06d8f9a7f41126cd8cac2e845bdfdda3c73b1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5Y2JiYzY1NDY5ZGIxY2EyODQyZWZkOTdkZjdlZTJjZTZjYzE1NzE0ODJkMDFhMThiNzkwYTEwYzdjNTEwZjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdjZThjNjg5YmI1MmY0Mjk4YmMxNTFlNjM3NjlhMzg1ZDVmZTcyZjVkNThhOWI3MGM0N2IzNzQ3ZWFjODczMTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://src/main/resources/application-docker.properties#L1-L2",
+          "version": "repo-lines-v1:sha256:a6d8c5c75ab9f62eb5a8a1ff4c5ce6d439f6480628a2b40745400db082c5b85b:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjIxNDk2OGI2ZjhkNWIzMjdhZWEyOWFmYTE3ZjA5N2IzN2M2MzA4MDQ0MjNjZDlmNDM5NWQyNDIzZTk1ZjdkNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTExYmU4NzMxODNmN2U1ZjE5NWZhYWEwNDVjMzFmYTI5MGU2ZjBhZTg4NWExYWEzYmExOGUzOTg3NWY3NmI0NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://src/main/resources/application.properties#L20-L21",
+          "version": "repo-lines-v1:sha256:cb0a043c83a879cdb3411197d48c7e4f1b5f388847d5d0fd8636099c8bef1cc8:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjA0ZDBjMjlkMjNhOTdiZTc3NWU3YjM2ZTc0NmZmM2MyOGM2NjljMGM3NDk2Nzc0YmVlOTIwZWRlMDY4ZjJiNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGYzZWY5YjA4NjVhZDFjMGE5YzFjZTFlNTYxNmMwYjBmNjdlZmY2YTFmNmQ3NGJiZjZkYjAwOGE2OTk4YjQ0ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTI2NmQzODNkMGYyNmExMzg4MDMwODBjY2JkMzc5YWNlMGU0ZmRkNTY5N2Q0YjAxYzE0MmRlZTg0OTkwMGU0NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzU1ODE0NDY3ZjE1MTVhMjdjZDAxZWRkYmI2ZTVhZjYyNjgxMzE5YWRlZDI5ZWNjODYyYzQxMjEyZGNkMWMwZiJ9"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.9.0",
-    "at": "2026-11-30T18:34:04.256Z"
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-21T14:27:59.704Z"
   }
 }

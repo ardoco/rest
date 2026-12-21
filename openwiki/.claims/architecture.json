@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a5363a9e1735c0b005663cef107bcb5cd7c01a4b3dd927579a3ad7405be820b0",
+  "pageVersion": "sha256:94b4e39c52537634bf7099e7fcc89715a054562703aded1f6d19ef6ca32182ae",
   "claims": [
     {
       "id": "claim_e1a41bcc193247cc9dd423aed927e77f",
@@ -99,7 +99,7 @@
           "version": "repo-lines-v1:sha256:029bf76db34880c770f0f3245a17d9f47a9285a23b6f275141dc040d3e0c8235:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlNTAxYjQzYjY3MWJmZWFkM2JmODMyNDEyMTlmZDk5YmRkZDU0ZmZiYTU5ODlhZjU0NmJhOTNlNzllMzhjM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI0ZjI4MDlhZWZjMjI5MjI1Mjk5ODI5NDg4YzNhYjIwM2VlZTc4YTMyZmJmYmZkMzBjNDZiOWJhMzk5MTFmMDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgwNGY4OWZjMGVjOThjOTgyNDE4M2U3OTVkM2VkZDE5ZTkzMGY3YmM0NzFmOTAxMmFhM2Q1MDNiZTJmODk3NGIifQ"
         },
         {
-          "resource": "repo://src/main/resources/application.properties#L20-L21",
+          "resource": "repo://src/main/resources/application.properties#L22-L23",
           "version": "repo-lines-v1:sha256:0140bf9f8ec757d87574cb76ed2f44a5b5c59901802eb674fd9d962d86b32704:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmIxNzg2M2NiNzNiODY4YTVmODdiODcwOWM3MTYwODBmYzcwNTk5NDQ2NGFhMDlkMGEyZjk1MmQ2NzQxNDUxMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjA2YzlhNjQ0Zjg5Y2RhOTg4NTEwZDgxNzQ2NTBmMzVmYjc5NWM4MmI3NzZhNWI0NTdiMjg4Zjg0NTRjNjcwYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTI2NmQzODNkMGYyNmExMzg4MDMwODBjY2JkMzc5YWNlMGU0ZmRkNTY5N2Q0YjAxYzE0MmRlZTg0OTkwMGU0NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         }
       ]
@@ -283,7 +283,7 @@
           "version": "repo-lines-v1:sha256:0d5d12c534c3f6f817c9832ec205377172d7dd8f83305e36408b6c30e17aef89:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjhmMjc1MjhjNDc1ZjE4NjNjMTkxMDBkMTQwMzM5ODdjMTIyNTJmYzE5YjQzZDFjNWExMTY5ZjZkNWRlZGU2NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2M2YzhmOTNhYWI1M2YyMzY5ZmMwMjYxYmNhNWE3OWQ3YjUxMTIzY2MyYzM3NzBmMjk2MmFhNTdlODM5M2VhOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         },
         {
-          "resource": "repo://src/main/resources/application.properties#L22-L25",
+          "resource": "repo://src/main/resources/application.properties#L24-L27",
           "version": "repo-lines-v1:sha256:4a73cff7df31ab668ec3e519e938185a22b88d4c18929bd5defa85416e0d4ab3:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTRiOTA1ZTMwNTcxNDA5YzM4MTI2MmVkMDE0MDE3MTBjMDBmMmZmNzZlZDYzMzI3ODljMTI2ZmMzZWI4YjY5YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmU4ZWRmNzgwZjk2NTg5YzExODljZDdjYjZjY2UyYmVmZGY4MmUyYTdkNDM2NjQyZGE2N2MzMDE1ZTQ0ZDIzNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         }
       ]
@@ -321,10 +321,24 @@
           "version": "repo-lines-v1:sha256:8bae1ae11d1a4703d38f148514691c3af8bde4377f29a4e1c6a97afcebaf6507:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2FhNjY3YWNkMjlkYmMwYmQ1NWYzNzA3YmVkM2JkMjE0YTFlMjMwYzdmNDY0ZmFhMTNkODVhYmNkMWRmMDVmNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2UzZjdkN2ZlOTVkMmJhYmJiNzBiNTI4NzgzYWExMGQwOTFjODkwNGNmNDk5OWJkZGY0MTMyYTliOTM2YjI3ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGQwN2U3NTc1MTc4YmU0YTliMjMyODBkNWI5YTdiZjk3OTI4MTNjZmVmYzY3ZWY2ODEyNzVhNjc0NGQ2YWNjNyJ9"
         }
       ]
+    },
+    {
+      "id": "claim_f921642c55574d38a11cdb0f5d997e07",
+      "statement": "TomcatConfig shapes the embedded Tomcat container: a WebServerFactoryCustomizer<ConfigurableTomcatWebServerFactory> bean reads server.tomcat.max-locale-count (in-code fallback 20) and applies it as a connector customizer via connector.setMaxLocaleCount, capping how many locales Tomcat parses from an Accept-Language header (Tomcat default 10); the shipped application.properties sets the limit to 20.",
+      "evidence": [
+        {
+          "resource": "repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/TomcatConfig.java#L12-L27",
+          "version": "repo-lines-v1:sha256:eaa280046415407f76deb9bb52c5ae629c9dbb0f7d1cf2a4f2366559a26e4e6b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MmE0MjkzODJiMmUxNDcxOGUwZTM3YjA1NzBhOGExNzAyOTkxZmNkODQ5OGNkODQwNjBhOGJmNGYwNTAxN2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI5MzRkNmIyODYyM2I1OTBkOTBlMTVjNWI1YjhiZTRhZWM4OGM4MDcyYTFhZmZmMWE1ZjkxMTAzOTI0NWE1NWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/main/resources/application.properties#L20-L21",
+          "version": "repo-lines-v1:sha256:cb0a043c83a879cdb3411197d48c7e4f1b5f388847d5d0fd8636099c8bef1cc8:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjA0ZDBjMjlkMjNhOTdiZTc3NWU3YjM2ZTc0NmZmM2MyOGM2NjljMGM3NDk2Nzc0YmVlOTIwZWRlMDY4ZjJiNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGYzZWY5YjA4NjVhZDFjMGE5YzFjZTFlNTYxNmMwYjBmNjdlZmY2YTFmNmQ3NGJiZjZkYjAwOGE2OTk4YjQ0ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTI2NmQzODNkMGYyNmExMzg4MDMwODBjY2JkMzc5YWNlMGU0ZmRkNTY5N2Q0YjAxYzE0MmRlZTg0OTkwMGU0NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzU1ODE0NDY3ZjE1MTVhMjdjZDAxZWRkYmI2ZTVhZjYyNjgxMzE5YWRlZDI5ZWNjODYyYzQxMjEyZGNkMWMwZiJ9"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.9.0",
-    "at": "2026-11-30T18:34:04.256Z"
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-21T14:27:59.704Z"
   }
 }

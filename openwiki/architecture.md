@@ -1,12 +1,12 @@
 ---
 type: Reference
 title: Architecture
-description: Layered controller, service, and repository design of the ArDoCo REST API, covering the AbstractController, AbstractService, and AbstractRunnerTLRService hierarchies, runner setup in controllers, application bootstrap with ApplicationConfig and WebConfig (model-format converter plus CORS for /api/**), and the split between in-flight tracking and durable Redis storage.
-tags: [architecture, layering, controller-service-repository, async-execution, redis, cors, request-lifecycle]
+description: Layered controller, service, and repository design of the ArDoCo REST API, covering the AbstractController, AbstractService, and AbstractRunnerTLRService hierarchies, runner setup in controllers, application bootstrap with ApplicationConfig and WebConfig (model-format converter plus CORS for /api/**) and TomcatConfig (embedded-Tomcat connector locale cap), and the split between in-flight tracking and durable Redis storage.
+tags: [architecture, layering, controller-service-repository, async-execution, redis, cors, tomcat, request-lifecycle]
 openwiki_generated: true
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-11-30T18:34:04.256Z
+  - by: openwiki/0.11.0
+    at: 2026-12-21T14:27:59.704Z
 sources:
   - id: openwiki-source-aed92bcc8ea721affa9f52be
     resource: repo://architecture_decisions.md
@@ -68,6 +68,8 @@ sources:
     resource: repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/ApplicationConfig.java
   - id: openwiki-source-b2cbaede3bd44199cffd04ad
     resource: repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/ArDoCoRestApplication.java
+  - id: openwiki-source-408357b8943152ab8104d7e7
+    resource: repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/TomcatConfig.java
   - id: openwiki-source-bd27e22b24a569b1300c8892
     resource: repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/WebConfig.java
   - id: openwiki-source-c8948fffa3abb80f9c097fd5
@@ -76,7 +78,7 @@ sources:
     resource: repo://src/main/resources/application.properties
   - id: openwiki-source-38d559d093403a874d5a302e
     resource: repo://src/test/java/edu/kit/kastel/mcse/ardoco/tlr/rest/WebConfigCorsTest.java
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T18:34:04.256Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-21T14:27:59.704Z" }
 ---
 
 # Architecture
@@ -88,6 +90,8 @@ ArDoCo REST is a layered Spring Boot application built around a consistent contr
 `ArDoCoRestApplication` is annotated with `@SpringBootApplication(exclude = { DataSourceAutoConfiguration.class })`, `@EnableAsync`, and `@OpenAPIDefinition` metadata ("ARDoCo: Trace Link Recovery"). Excluding `DataSourceAutoConfiguration` means the application starts without any SQL datasource — all durable state lives in Redis (see [Redis persistence integration](integrations/redis.md)). `@EnableAsync` turns on Spring's async infrastructure at the application level, although the pipelines themselves are dispatched with `CompletableFuture.supplyAsync` inside `AbstractRunnerTLRService`, not through `@Async` handler methods.
 
 `ApplicationConfig` declares `@EnableRedisRepositories` and defines the `LettuceConnectionFactory` and `RedisTemplate` beans from the `spring.data.redis.host` and `spring.data.redis.port` properties. `WebConfig` does two things: it registers `ModelFormatTypeConverter` as a Spring converter so the required `inputArchitectureModelFormat` request parameter binds directly to the `ModelFormat` enum — an unknown format name surfaces as an `IllegalArgumentException` ("Invalid architecture model type: …") that `GlobalExceptionHandler` maps to 422 — and it configures CORS for `/api/**` as described below. Default timings live in `application.properties`: `redis.time-to-live.hours=24` for stored results and `tlr.timeout.seconds=60` for bounded waits.
+
+The third configuration class, `TomcatConfig`, shapes the embedded servlet container rather than the application context. It declares a `WebServerFactoryCustomizer<ConfigurableTomcatWebServerFactory>` bean that reads `server.tomcat.max-locale-count` (with an in-code `@Value` fallback of 20) and applies it as a connector customizer via `factory.addConnectorCustomizers(connector -> connector.setMaxLocaleCount(maxLocaleCount))`. This caps how many locales Tomcat parses from an incoming `Accept-Language` header — Tomcat's built-in default is 10, and the shipped `application.properties` raises it to 20 (`server.tomcat.max-locale-count=20`; no other profile overrides it) — bounding the per-request work spent on locale negotiation.
 
 ### CORS for /api/** browser clients
 
@@ -249,6 +253,7 @@ See [Workflow: result retrieval and waiting](workflows/result-retrieval.md) for 
 - DataSource auto-configuration is excluded, matching the Redis-backed architecture.
 - Stored results have a 24-hour TTL (`redis.time-to-live.hours`), and result waits time out after `tlr.timeout.seconds` (60 s).
 - CORS for `/api/**` is opt-in through `cors.allowed-origins`, a comma-separated list of origin **patterns** (e.g. `https://*.ardoco.de`; default `https://ardoco.de,https://*.ardoco.de`; GET and POST only, no credentials); an empty list disables CORS entirely.
+- The embedded Tomcat connector parses at most `server.tomcat.max-locale-count` locales per `Accept-Language` header (20 by default, raised from Tomcat's built-in 10) via the `TomcatConfig` customizer.
 - `/api/health` and `/actuator/health` serve as health checks.
 
 ## Key source files
@@ -256,6 +261,7 @@ See [Workflow: result retrieval and waiting](workflows/result-retrieval.md) for 
 - `src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/ArDoCoRestApplication.java`
 - `src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/ApplicationConfig.java`
 - `src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/WebConfig.java`
+- `src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/TomcatConfig.java`
 - `src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/controller/AbstractController.java`
 - `src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/controller/ResultController.java`
 - `src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/service/AbstractService.java`

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:989cbca01da312089386c8df6185be3a56cd85f6435b4e7e6b59c89067b202b0",
+  "pageVersion": "sha256:9ca273a3ea03d18c7a22cd4cbc1c7b995837b89ac931f1a77db50a1a9b67eee6",
   "claims": [
     {
       "id": "claim_a1bb159451324940b6b84357a8f5a670",
@@ -234,7 +234,7 @@
     },
     {
       "id": "claim_70ecbd6c3a8a4302a5351dfd5251922d",
-      "statement": "The TraceLinkConverter payload contract: all three converter methods build their JSON arrays with tools.jackson JsonMapper.shared() over ARDoCo core API entities (TraceLink, SentenceEntity, ArchitectureEntity, ModelEntity from edu.kit.kastel.mcse.ardoco.core.api, resolved at the ArDoCo 2.2.0-SNAPSHOT parent version), and whenever the relevant endpoint entity's getType() is present the emitted modelElementName is the entity name followed by the type in parentheses — on sam-code and sad-sam entries for the model endpoint, and on transitive sad-code entries for the intermediate ArchitectureEntity.",
+      "statement": "The TraceLinkConverter payload contract: all three converter methods build their JSON arrays with tools.jackson JsonMapper.shared() over ArDoCo core API entities (TraceLink, SentenceEntity, ArchitectureEntity, ModelEntity from edu.kit.kastel.mcse.ardoco.core.api, resolved at the io.github.ardoco:parent 2.3.0-SNAPSHOT dependency set), and whenever the relevant endpoint entity's getType() is present the emitted modelElementName is the entity name followed by the type in parentheses — on sam-code and sad-sam entries for the model endpoint, and on transitive sad-code entries for the intermediate ArchitectureEntity.",
       "evidence": [
         {
           "resource": "repo://pom.xml#L3-L7",
@@ -248,7 +248,7 @@
     }
   ],
   "verification": {
-    "by": "openwiki/0.9.0",
-    "at": "2026-11-16T15:01:30.713Z"
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-21T14:27:59.704Z"
   }
 }
