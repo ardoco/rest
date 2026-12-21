@@ -59,7 +59,7 @@ public class LissaEvaluationConfigurationFactory {
 
         GoldStandardConfiguration goldStandard = new GoldStandardConfiguration(createEmptyGoldStandard(workingDir).toString(), false, false);
 
-        EvaluationConfiguration config = buildDefaults(preset);
+        EvaluationConfiguration config = buildDefaults(preset, workingDir.resolve("cache").toString(), goldStandard, sourceProvider, targetProvider);
 
         EvaluationConfiguration additionalConfig = parseAdditionalConfiguration(additionalConfigJson);
         if (additionalConfig != null) {
@@ -74,7 +74,8 @@ public class LissaEvaluationConfigurationFactory {
                 .withTargetArtifactProvider(targetProvider);
     }
 
-    private EvaluationConfiguration buildDefaults(LissaConfigurationPreset preset) {
+    private EvaluationConfiguration buildDefaults(LissaConfigurationPreset preset, String cacheDir, GoldStandardConfiguration goldStandard,
+            ModuleConfiguration sourceProvider, ModuleConfiguration targetProvider) {
         ModuleConfiguration sourcePreprocessor = new ModuleConfiguration("artifact", new HashMap<>());
         ModuleConfiguration targetPreprocessor = new ModuleConfiguration("artifact", new HashMap<>());
 
@@ -94,8 +95,8 @@ public class LissaEvaluationConfigurationFactory {
         ModuleConfiguration resultAggregator = new ModuleConfiguration("any_connection", new HashMap<>());
         ModuleConfiguration tracelinkIdPostprocessor = new ModuleConfiguration("identity", new HashMap<>());
 
-        return new EvaluationConfiguration(null, null, null, null, sourcePreprocessor, targetPreprocessor, embeddingCreator, sourceStore, targetStore,
-                classifier, null, resultAggregator, tracelinkIdPostprocessor);
+        return new EvaluationConfiguration(cacheDir, goldStandard, sourceProvider, targetProvider, sourcePreprocessor, targetPreprocessor, embeddingCreator,
+                sourceStore, targetStore, classifier, null, resultAggregator, tracelinkIdPostprocessor);
     }
 
     /**
@@ -153,13 +154,12 @@ public class LissaEvaluationConfigurationFactory {
      * The ONNX embedding creator loads model and tokenizer files from caller-supplied server paths.
      */
     private static void rejectOnnxEmbeddingCreator(EvaluationConfiguration config) {
-        ModuleConfiguration embeddingCreator = config.embeddingCreator();
-        if (embeddingCreator != null && "onnx".equalsIgnoreCase(embeddingCreator.name())) {
+        if ("onnx".equalsIgnoreCase(config.embeddingCreator().name())) {
             throw new IllegalArgumentException("The ONNX embedding creator is not allowed");
         }
     }
 
-    private static <T> @Nullable T orDefault(@Nullable T override, @Nullable T defaultValue) {
+    private static <T extends @Nullable Object> T orDefault(@Nullable T override, T defaultValue) {
         return override != null ? override : defaultValue;
     }
 
