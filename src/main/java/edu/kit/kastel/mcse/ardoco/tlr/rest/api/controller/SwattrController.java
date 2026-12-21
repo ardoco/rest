@@ -1,4 +1,4 @@
-/* Licensed under MIT 2024-2025. */
+/* Licensed under MIT 2024-2026. */
 package edu.kit.kastel.mcse.ardoco.tlr.rest.api.controller;
 
 import java.io.File;
@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.SortedMap;
 
 import org.eclipse.collections.api.map.sorted.ImmutableSortedMap;
@@ -133,11 +134,13 @@ public class SwattrController extends AbstractController {
         logger.info("Setting up Runner...");
         Swattr runner = new Swattr(projectName);
 
-        ArchitectureConfiguration architectureConfiguration = new ArchitectureConfiguration(inputFileMap.get(ARCHITECTURE_MODEL_PARAMETER), modelType);
+        ArchitectureConfiguration architectureConfiguration = new ArchitectureConfiguration(Objects.requireNonNull(inputFileMap.get(
+                ARCHITECTURE_MODEL_PARAMETER)), modelType);
         ImmutableSortedMap<String, String> additionalConfigsImmutable = SortedMaps.immutable.withSortedMap(additionalConfigs);
 
-        runner.setUp(inputFileMap.get(TEXTUAL_DOCUMENTATION_PARAMETER), architectureConfiguration, additionalConfigsImmutable, Files.createTempDirectory(
-                "ardoco-sad-sam").toFile());
+        runner.setUp(Objects.requireNonNull(inputFileMap.get(TEXTUAL_DOCUMENTATION_PARAMETER)), architectureConfiguration, additionalConfigsImmutable, Files
+                .createTempDirectory("ardoco-sad-sam")
+                .toFile());
         return runner;
     }
 }

@@ -62,10 +62,7 @@ public final class TestUtils {
         String inconsistencies = (inconsistenciesNode == null || inconsistenciesNode.isNull()) ? "[]" : inconsistenciesNode.toString();
 
         // Create the ArdocoResultResponse object and return it
-        ArdocoResultResponse resultResponse = new ArdocoResultResponse();
-        resultResponse.setRequestId(projectId);
-        resultResponse.setMessage(message);
-        resultResponse.setStatus(HttpStatus.valueOf(status));
+        ArdocoResultResponse resultResponse = new ArdocoResultResponse(projectId, HttpStatus.valueOf(status), message);
         resultResponse.setTraceLinkType(TraceLinkType.valueOf(traceLinkType));
 
         if (result != null && !result.isNull()) {

@@ -1,4 +1,4 @@
-/* Licensed under MIT 2024-2025. */
+/* Licensed under MIT 2024-2026. */
 package edu.kit.kastel.mcse.ardoco.tlr.rest.api.controller;
 
 import java.io.File;
@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.SortedMap;
 
 import org.eclipse.collections.api.map.sorted.ImmutableSortedMap;
@@ -141,11 +142,13 @@ public class ArDoCodeController extends AbstractController {
     private Ardocode setUpRunner(SortedMap<String, String> additionalConfigs, Map<String, File> inputFileMap, String projectName) throws IOException {
         logger.info("Setting up Runner...");
         Ardocode runner = new Ardocode(projectName);
-        CodeConfiguration codeConfiguration = new CodeConfiguration(inputFileMap.get(CODE_PARAMETER), CodeConfiguration.CodeConfigurationType.ACM_FILE);
+        CodeConfiguration codeConfiguration = new CodeConfiguration(Objects.requireNonNull(inputFileMap.get(CODE_PARAMETER)),
+                CodeConfiguration.CodeConfigurationType.ACM_FILE);
         ImmutableSortedMap<String, String> additionalConfigsImmutable = SortedMaps.immutable.withSortedMap(additionalConfigs);
 
-        runner.setUp(inputFileMap.get(TEXTUAL_DOCUMENTATION_PARAMETER), codeConfiguration, additionalConfigsImmutable, Files.createTempDirectory(
-                "ardoco-sad-code").toFile());
+        runner.setUp(Objects.requireNonNull(inputFileMap.get(TEXTUAL_DOCUMENTATION_PARAMETER)), codeConfiguration, additionalConfigsImmutable, Files
+                .createTempDirectory("ardoco-sad-code")
+                .toFile());
         return runner;
     }
 }

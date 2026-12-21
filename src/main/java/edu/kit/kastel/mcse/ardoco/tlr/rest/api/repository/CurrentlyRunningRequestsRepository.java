@@ -1,9 +1,10 @@
-/* Licensed under MIT 2025. */
+/* Licensed under MIT 2025-2026. */
 package edu.kit.kastel.mcse.ardoco.tlr.rest.api.repository;
 
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Repository;
@@ -43,7 +44,7 @@ public class CurrentlyRunningRequestsRepository {
      * @param id the identifier of the request
      * @return the request, or null if not found
      */
-    public CompletableFuture<ArDoCoApiResult> getRequest(String id) {
+    public @Nullable CompletableFuture<ArDoCoApiResult> getRequest(String id) {
         return asyncRequests.get(id);
     }
 

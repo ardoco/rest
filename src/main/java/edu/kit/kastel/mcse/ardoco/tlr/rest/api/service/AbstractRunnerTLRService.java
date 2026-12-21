@@ -101,6 +101,9 @@ public abstract class AbstractRunnerTLRService extends AbstractService {
         try {
             logger.info("Starting Pipeline...");
             ArdocoResult result = runner.run();
+            if (result == null) {
+                throw new ArdocoException("The ArDoCo runner is not properly set up.");
+            }
 
             logger.debug("Converting found TraceLinks...");
             traceLinkJson = convertResultToJsonString(result);
