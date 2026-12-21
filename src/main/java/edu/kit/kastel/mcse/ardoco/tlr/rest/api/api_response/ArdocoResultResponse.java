@@ -1,6 +1,7 @@
-/* Licensed under MIT 2025. */
+/* Licensed under MIT 2025-2026. */
 package edu.kit.kastel.mcse.ardoco.tlr.rest.api.api_response;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -15,14 +16,7 @@ public class ArdocoResultResponse {
     private String message;
     private TraceLinkType traceLinkType;
 
-    private ArDoCoApiResult result;
-
-    /**
-     * Default constructor for ArdocoResultResponse.
-     * This is required for deserialization purposes.
-     */
-    public ArdocoResultResponse() {
-    }
+    private @Nullable ArDoCoApiResult result;
 
     /**
      * Constructor for ArdocoResultResponse with requestId, status, and message.
@@ -80,7 +74,7 @@ public class ArdocoResultResponse {
      */
     @JsonProperty("status")
     public String getStatusName() {
-        return status != null ? status.name() : null;
+        return status.name();
     }
 
     /**
@@ -123,9 +117,9 @@ public class ArdocoResultResponse {
     /**
      * Getter for result.
      *
-     * @return the result of the ArDoCo processing, in JSON format
+     * @return the result of the ArDoCo processing, in JSON format, or {@code null} if it is not available yet
      */
-    public ArDoCoApiResult getResult() {
+    public @Nullable ArDoCoApiResult getResult() {
         return result;
     }
 

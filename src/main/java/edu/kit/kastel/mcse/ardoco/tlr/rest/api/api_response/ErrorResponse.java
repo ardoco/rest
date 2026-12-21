@@ -1,4 +1,4 @@
-/* Licensed under MIT 2025. */
+/* Licensed under MIT 2025-2026. */
 package edu.kit.kastel.mcse.ardoco.tlr.rest.api.api_response;
 
 import java.time.LocalDateTime;
@@ -8,7 +8,9 @@ import java.util.Objects;
 
 import org.springframework.http.HttpStatus;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
  * Represents an error response structure for the ArDoCo API.
@@ -21,32 +23,24 @@ public class ErrorResponse {
     private String message;
 
     /**
-     * Default constructor for ErrorResponse.
-     * Initializes the timestamp to the system's current date and time.
-     */
-    public ErrorResponse() {
-        timestamp = LocalDateTime.now().atZone(ZoneId.systemDefault());
-    }
-
-    /**
      * Constructor for ErrorResponse with a specific HTTP status.
      *
      * @param status the HTTP status of the error response
      */
     public ErrorResponse(HttpStatus status) {
-        this();
-        this.status = status;
-        this.message = "Unexpected error";
+        this(status, "Unexpected error");
     }
 
     /**
      * Constructor for ErrorResponse with a specific HTTP status and message.
+     * Initializes the timestamp to the system's current date and time.
      *
      * @param status  the HTTP status of the error response
      * @param message a message providing additional information about the error
      */
-    public ErrorResponse(HttpStatus status, String message) {
-        this();
+    @JsonCreator
+    public ErrorResponse(@JsonProperty("status") HttpStatus status, @JsonProperty("message") String message) {
+        this.timestamp = LocalDateTime.now().atZone(ZoneId.systemDefault());
         this.status = status;
         this.message = message;
     }
