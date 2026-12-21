@@ -41,6 +41,13 @@
       <groupId>io.github.ardoco</groupId>
       <artifactId>lissa</artifactId>
       <version>1.1.0-SNAPSHOT</version>
+      <exclusions>
+        <!-- LiSSA brings an older model-provider that would replace the one of the ARDoCo version used here -->
+        <exclusion>
+          <groupId>io.github.ardoco.tlr</groupId>
+          <artifactId>model-provider</artifactId>
+        </exclusion>
+      </exclusions>
     </dependency>
 
     <!-- Latest ArDoCo dependencies using snapshot versions -->
