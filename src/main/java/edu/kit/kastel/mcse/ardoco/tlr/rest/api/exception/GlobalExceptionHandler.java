@@ -1,4 +1,4 @@
-/* Licensed under MIT 2025. */
+/* Licensed under MIT 2025-2026. */
 package edu.kit.kastel.mcse.ardoco.tlr.rest.api.exception;
 
 import org.slf4j.Logger;
@@ -44,7 +44,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ApiResponse(responseCode = "422", description = "When the provided file is empty or doesn't exist", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class)))
     public ResponseEntity<ErrorResponse> handleFileNotFoundException(FileNotFoundException ex) {
         logger.error(ex.getMessage(), ex);
-        ErrorResponse error = new ErrorResponse(HttpStatus.UNPROCESSABLE_CONTENT, ex.getMessage());
+        ErrorResponse error = createErrorResponse(HttpStatus.UNPROCESSABLE_CONTENT, ex);
         return new ResponseEntity<>(error, error.getStatus());
     }
 
@@ -58,7 +58,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ApiResponse(responseCode = "422", description = "When the provided file cannot be converted", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class)))
     public ResponseEntity<ErrorResponse> handleFileConversionException(FileConversionException ex) {
         logger.error(ex.getMessage(), ex);
-        ErrorResponse error = new ErrorResponse(HttpStatus.UNPROCESSABLE_CONTENT, ex.getMessage());
+        ErrorResponse error = createErrorResponse(HttpStatus.UNPROCESSABLE_CONTENT, ex);
         return new ResponseEntity<>(error, error.getStatus());
     }
 
@@ -72,7 +72,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ApiResponse(responseCode = "500", description = "When querying ardoco resulted in an error", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class)))
     public ResponseEntity<ErrorResponse> handleArdocoException(ArdocoException ex) {
         logger.error(ex.getMessage(), ex);
-        ErrorResponse error = new ErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR, ex.getMessage());
+        ErrorResponse error = createErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR, ex);
         return new ResponseEntity<>(error, error.getStatus());
     }
 
@@ -86,7 +86,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ApiResponse(responseCode = "422", description = "One of the Provided Argument is invalid.", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class)))
     public ResponseEntity<ErrorResponse> handleIllegalArgumentException(IllegalArgumentException ex) {
         logger.error(ex.getMessage(), ex);
-        ErrorResponse error = new ErrorResponse(HttpStatus.UNPROCESSABLE_CONTENT, ex.getMessage());
+        ErrorResponse error = createErrorResponse(HttpStatus.UNPROCESSABLE_CONTENT, ex);
         return new ResponseEntity<>(error, error.getStatus());
     }
 
@@ -100,7 +100,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ApiResponse(responseCode = "408", description = "The request timed out before the result could be retrieved.", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class)))
     public ResponseEntity<ErrorResponse> handleTimeoutException(TimeoutException ex) {
         logger.error(ex.getMessage(), ex);
-        ErrorResponse error = new ErrorResponse(HttpStatus.REQUEST_TIMEOUT, ex.getMessage());
+        ErrorResponse error = createErrorResponse(HttpStatus.REQUEST_TIMEOUT, ex);
         return new ResponseEntity<>(error, error.getStatus());
     }
 
@@ -113,8 +113,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleGeneralException(Exception ex) {
         logger.error(ex.getMessage(), ex);
-        ErrorResponse error = new ErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR, ex.getMessage());
+        ErrorResponse error = createErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR, ex);
         return new ResponseEntity<>(error, error.getStatus());
     }
 
+    private static ErrorResponse createErrorResponse(HttpStatus status, Exception ex) {
+        String message = ex.getMessage();
+        return message == null ? new ErrorResponse(status) : new ErrorResponse(status, message);
+    }
 }
