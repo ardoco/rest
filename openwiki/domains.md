@@ -5,8 +5,8 @@ description: "The five trace-link recovery and inconsistency-detection domains o
 tags: [domains, trace-link-recovery, runners, api-endpoints, inconsistency-detection, naming]
 openwiki_generated: true
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-11-16T15:01:30.713Z
+  - by: openwiki/0.11.0
+    at: 2026-12-21T14:27:59.704Z
 sources:
   - id: openwiki-source-2355f81d7cf522f8dbdaabd4
     resource: repo://pom.xml
@@ -52,7 +52,7 @@ sources:
     resource: repo://src/test/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/controller/AbstractTLRControllerTest.java
   - id: openwiki-source-afbc8fe03b772afdcb77babf
     resource: repo://src/test/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/controller/ArDoCoForSadSamCodeControllerTest.java
-generated: { by: "openwiki/0.9.0", at: "2026-11-16T15:01:30.713Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-21T14:27:59.704Z" }
 ---
 
 # Domains
@@ -159,7 +159,7 @@ Each family's service converts the runner output through `TraceLinkConverter` in
 | Inconsistency (`SAD_SAM`) | `InconsistencyService` | `convertListOfSadSamTraceLinksToJsonString` + `InconsistencyConverter` | SWATTR trace-link shape plus a populated `inconsistencies` array |
 | TransArC (`SAD_SAM_CODE`) | `TransArCService` | reuses the sad-code converter | same shape as `SAD_CODE` |
 
-The converters operate on the ARDoCo 2.2.0 core API types — `TraceLink` over `SentenceEntity`, `ArchitectureEntity`, and `ModelEntity` from `edu.kit.kastel.mcse.ardoco.core.api` — and build the arrays with `tools.jackson` `JsonMapper.shared()`. Wherever an endpoint entity carries a type (`ArchitectureEntity`/`ModelEntity.getType()`), the emitted `modelElementName` is the entity name plus the type in parentheses, e.g. `Name (BasicComponent)`; on transitive sad-code links the same enrichment applies to the intermediate `ArchitectureEntity`. Inconsistency entries always carry `type` and `reason`. Full field semantics live in [Response and error model](concepts/response-and-error-model.md#per-family-payload-shapes).
+The converters operate on the current ArDoCo core API types — `TraceLink` over `SentenceEntity`, `ArchitectureEntity`, and `ModelEntity` from `edu.kit.kastel.mcse.ardoco.core.api` (the module builds against the `io.github.ardoco:parent` 2.3.0-SNAPSHOT dependency set) — and build the arrays with `tools.jackson` `JsonMapper.shared()`. Wherever an endpoint entity carries a type (`ArchitectureEntity`/`ModelEntity.getType()`), the emitted `modelElementName` is the entity name plus the type in parentheses, e.g. `Name (BasicComponent)`; on transitive sad-code links the same enrichment applies to the intermediate `ArchitectureEntity`. Inconsistency entries always carry `type` and `reason`. Full field semantics live in [Response and error model](concepts/response-and-error-model.md#per-family-payload-shapes).
 
 `TransArCService` currently calls `result.getSadCodeTraceLinks()` and the sad-code converter, so `SAD_SAM_CODE` responses are keyed the same way as `SAD_CODE` ones — changing one converter silently changes two families' payloads.
 

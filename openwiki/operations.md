@@ -1,11 +1,11 @@
 ---
 type: "Reference"
 title: "Operations"
-description: "How to build, run, deploy, and observe ArDoCo REST: Maven builds on the ardoco parent POM with the Spring Boot BOM and JUnit overrides, Renovate-based dependency automation, the README local run flow, pattern-based CORS configuration, the docker-compose redis/redisinsight/app topology, the multi-stage Dockerfile (glibc Temurin runtime for ONNX Runtime, snapshot-prefix repository filter) and Spring profiles, and the GitHub Actions CI, docker-publish, and OpenWiki automations."
-tags: [operations, build, maven, spring-boot, docker-compose, dockerfile, spring-profiles, cors, renovate, ci, github-actions, redis, redisinsight, endpoints, actuator, temurin]
+description: "How to build, run, deploy, and observe ArDoCo REST: Maven builds on the ardoco parent POM (2.3.0-SNAPSHOT) with the Spring Boot BOM and JUnit overrides, the README local run flow, runtime configuration and Spring profiles including the Tomcat Accept-Language locale cap, pattern-based CORS configuration, the docker-compose redis/redisinsight/app topology, the multi-stage Dockerfile (glibc Temurin runtime for ONNX Runtime, snapshot-prefix repository filter), and the GitHub Actions CI, docker-publish, and OpenWiki automations with Renovate-based dependency updates."
+tags: [operations, build, maven, spring-boot, tomcat, docker-compose, dockerfile, spring-profiles, cors, renovate, ci, github-actions, redis, redisinsight, endpoints, actuator, temurin]
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-11-30T18:34:04.256Z
+  - by: openwiki/0.11.0
+    at: 2026-12-21T14:27:59.704Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
@@ -61,6 +61,8 @@ sources:
     resource: repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/service/ResultService.java
   - id: openwiki-source-bf5c518e98898c34abe35f38
     resource: repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/ApplicationConfig.java
+  - id: openwiki-source-408357b8943152ab8104d7e7
+    resource: repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/TomcatConfig.java
   - id: openwiki-source-bd27e22b24a569b1300c8892
     resource: repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/WebConfig.java
   - id: openwiki-source-e3ffd60732c9031388dc514a
@@ -75,12 +77,12 @@ sources:
     resource: repo://src/test/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/repository/RedisAccessorTest.java
   - id: openwiki-source-38d559d093403a874d5a302e
     resource: repo://src/test/java/edu/kit/kastel/mcse/ardoco/tlr/rest/WebConfigCorsTest.java
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T18:34:04.256Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-21T14:27:59.704Z" }
 ---
 
 # Operations
 
-ArDoCo REST is a Spring Boot web service built with Maven against the shared `io.github.ardoco:parent` POM. It listens on port 8080, keeps all durable state in Redis on port 6379, and ships with a Docker Compose template (redis, redisinsight, app), a multi-stage Dockerfile, GitHub Actions workflows for CI and container publishing, and Renovate-based dependency automation. This page covers the build, the local run flow, CORS for browser clients, the container topology, the observable endpoints, and the repository automation. The request lifecycle behind those endpoints is described in [Architecture](architecture.md), and the persistence layer in [Redis persistence integration](integrations/redis.md).
+ArDoCo REST is a Spring Boot web service built with Maven against the shared `io.github.ardoco:parent` POM. It listens on port 8080, keeps all durable state in Redis on port 6379, and ships with a Docker Compose template (redis, redisinsight, app), a multi-stage Dockerfile, GitHub Actions workflows for CI and container publishing, and Renovate-based dependency automation. This page covers the build, the local run flow, CORS for browser clients, the container topology, the observable endpoints, and the repository automation. The request lifecycle behind those endpoints is described in [Architecture](architecture.md), the persistence layer in [Redis persistence integration](integrations/redis.md), and a task-routing entry point for coding agents in [OpenWiki quickstart](quickstart.md).
 
 ## Build with Maven
 
@@ -98,7 +100,7 @@ Six quirks matter when changing dependencies:
 
 1. **Spring Boot BOM import.** `pom.xml` does not use Spring Boot as its parent; instead it imports `org.springframework.boot:spring-boot-dependencies:4.1.2` into `dependencyManagement` with `scope=import`, on top of the ArDoCo parent POM.
 2. **JUnit version override.** `<junit.version>` is pinned to `6.0.3` with the stated intent of overriding the JUnit version inherited from the parent POM by the Spring Boot-managed one. For the override to take effect, `pom.xml` additionally declares explicit `junit-jupiter-api`, `junit-jupiter-engine`, and `junit-jupiter-params` dependencies pinned to `${junit.version}`, while the `junit-jupiter` aggregate stays unversioned so the BOM manages it. Renovate's config confirms the alignment is deliberate and manual: the package rule disables `org.junit.jupiter:**` with the description "JUnit is aligned manually with the version managed by Spring Boot (junit.version in pom.xml)". (The inline pom comment still names "Spring Boot 4.0.6" although the imported BOM is 4.1.2.)
-3. **`ardoco.version` snapshot repositories.** The four ArDoCo libraries (`common`, `pipeline-id`, `pipeline-tlr`, `text-preprocessing`) use the inherited `${ardoco.version}` property from the parent POM, which tracks ArDoCo snapshot builds. To make those resolvable, `pom.xml` declares three repositories next to Maven Central: the Sonatype snapshot repository (`https://central.sonatype.com/repository/maven-snapshots/`, snapshots enabled, releases disabled) and `ardocoSnapshots` — the public, read-only ARDoCo GitLab group packages mirror on `gitlab.kit.edu` (`https://gitlab.kit.edu/api/v4/groups/253644/-/packages/maven`, snapshots only) — introduced to resolve the ARDoCo 2.2.0-SNAPSHOT builds of the Jackson 3 migration and still what makes the current `${ardoco.version}` snapshot builds resolvable. The REST layer's dependency on these runners is covered in [ArDoCo runner integration](integrations/ardoco-runners.md). Inside the Docker image build, snapshot resolution is additionally trimmed by Maven Resolver's remote repository filter: the build stage passes `-Daether.remoteRepositoryFilter.prefixes=true -Daether.remoteRepositoryFilter.prefixes.basedir=/build/.mvn/rrf`, and the checked-in `.mvn/rrf/prefixes-mavenSnapshot.txt` — named after the pom's `mavenSnapshot` repository id — whitelists only the `/org/springframework` path prefix, so the Sonatype snapshot repository is consulted for Spring artifacts only instead of for every dependency of the build.
+3. **`ardoco.version` snapshot repositories.** The four ArDoCo libraries (`common`, `pipeline-id`, `pipeline-tlr`, `text-preprocessing`) use the inherited `${ardoco.version}` property from the parent POM, which tracks ArDoCo snapshot builds — the parent `io.github.ardoco:parent` now sits at **2.3.0-SNAPSHOT** (`pom.xml`), so the resolved snapshots move with it. To make those snapshots resolvable, `pom.xml` declares three repositories next to Maven Central: the Sonatype snapshot repository (`https://central.sonatype.com/repository/maven-snapshots/`, snapshots enabled, releases disabled) and `ardocoSnapshots` — the public, read-only ARDoCo GitLab group packages mirror on `gitlab.kit.edu` (`https://gitlab.kit.edu/api/v4/groups/253644/-/packages/maven`, snapshots only). The GitLab mirror was introduced to resolve the ARDoCo 2.2.0-SNAPSHOT builds of the Jackson 3 migration; that origin is history, but the repository is still what makes the current `${ardoco.version}` snapshot builds resolvable. The REST layer's dependency on these runners is covered in [ArDoCo runner integration](integrations/ardoco-runners.md). Inside the Docker image build, snapshot resolution is additionally trimmed by Maven Resolver's remote repository filter: the build stage passes `-Daether.remoteRepositoryFilter.prefixes=true -Daether.remoteRepositoryFilter.prefixes.basedir=/build/.mvn/rrf`, and the checked-in `.mvn/rrf/prefixes-mavenSnapshot.txt` — named after the pom's `mavenSnapshot` repository id — whitelists only the `/org/springframework` path prefix, so the Sonatype snapshot repository is consulted for Spring artifacts only instead of for every dependency of the build.
 4. **New test-scope Spring Boot starters.** The pom declares `spring-boot-restclient` and `spring-boot-resttestclient` (both `test` scope) next to the usual `spring-boot-starter-test`; the controller tests import `TestRestTemplate` from `org.springframework.boot.resttestclient`, so these two dependencies are what make the integration tests compile under Spring Boot 4.
 5. **`redis.clients:jedis` is declared but unused.** The pom lists `jedis` at compile scope (no version-property indirection, currently `8.0.2`), but no Java source or test references Jedis — the runtime Redis path is Spring Data Redis over Lettuce (`LettuceConnectionFactory` in `ApplicationConfig` plus `RedisTemplate`, see [Redis persistence integration](integrations/redis.md)). Treat the declaration as dead weight to remove (or wire up deliberately) rather than as the active Redis client.
 6. **The JDK line is manual.** `renovate.json` contains no rule for the `eclipse-temurin` or `maven` base images, so nothing in this repository automates JDK bumps: the JDK line is managed by hand and currently sits on the LTS line — Java 25 in both Dockerfile stages (`maven:3-eclipse-temurin-25-alpine` build, `eclipse-temurin:25-jre` runtime), while CI verifies on Java 21. Moving to the next LTS (or to any intermediate version) is a deliberate Dockerfile/CI edit; the monthly image rebuild (see below) is what lets the floating `eclipse-temurin:25` tags pick up JDK patches between deliberate moves.
@@ -116,10 +118,11 @@ Note the Java version split: verification (CI) runs on Temurin **Java 21**, whil
 | `redis.time-to-live.hours` | `24` | TTL applied to every stored result |
 | `tlr.timeout.seconds` | `60` | How long `/api/wait-for-result` and `start-and-wait` block |
 | `spring.servlet.multipart.max-file-size` | `200MB` | Upload limit for model/text/code files |
-| `cors.allowed-origins` | `https://ardoco.de,https://*.ardoco.de` | Comma-separated origin patterns (e.g. `https://*.ardoco.de` matches any subdomain) allowed to call `/api/**` from a browser; empty disables CORS |
 | `management.endpoint.health.show-details` | `always` | Health details are not redacted |
 | `management.endpoints.web.exposure.include` | `health` | Only the health actuator endpoint is exposed |
+| `server.tomcat.max-locale-count` | `20` | Cap on how many locales Tomcat parses from the `Accept-Language` header — Tomcat's built-in default is 10; enforced by the `TomcatConfig` connector customizer (see below) |
 | `logging.level.org.springframework.data.redis` | `DEBUG` | Redis client activity is visible in logs |
+| `cors.allowed-origins` | `https://ardoco.de,https://*.ardoco.de` | Comma-separated origin patterns (e.g. `https://*.ardoco.de` matches any subdomain) allowed to call `/api/**` from a browser; empty disables CORS |
 
 The Spring profile split exists for deployment topology: the `docker` profile changes the Redis host to the in-network `redis` hostname, and the `local` profile additionally widens CORS for a locally served frontend.
 
@@ -130,6 +133,8 @@ The Spring profile split exists for deployment topology: the `docker` profile ch
 | `docker` | `application-docker.properties` | `redis` | — |
 
 The containerized runtime activates the docker profile itself: the Dockerfile sets `ENV SPRING_PROFILES_ACTIVE=docker`, and the CI job sets the same profile environment variable. A host-run application therefore needs the default/`local` profile and a Redis reachable at `127.0.0.1:6379`.
+
+**Tomcat locale cap.** `TomcatConfig` registers a `WebServerFactoryCustomizer<ConfigurableTomcatWebServerFactory>` bean that reads `server.tomcat.max-locale-count` (defaulting to `20` when the property is unset) and applies it to every connector via `setMaxLocaleCount`, raising Tomcat's built-in cap of 10 locales per `Accept-Language` header. No profile or image layer overrides it: `application-docker.properties` only rewrites the Redis host, and the Dockerfile sets no `server.tomcat.*` value, so the 20-locale cap applies identically in every deployment and changes only through Spring's generic externalized property sources (e.g. a `--server.tomcat.max-locale-count=...` command-line argument).
 
 Redis credentials are left empty as shipped. `redis/redis_template.env` (`REDIS_PASSWORD`, `REDIS_USERNAME`, `REDIS_HOST=127.0.0.1`, `REDIS_PORT=6379`) documents the intended credential flow, and the commented-out `spring.config.import=optional:file:.env[.properties]` line would be the import hook — but both the compose template and the properties ship without authentication wired up, so Redis runs unauthenticated unless you adapt these files locally.
 
@@ -188,7 +193,7 @@ flowchart LR
 - **`redisinsight`** — image `redis/redisinsight`, published at `127.0.0.1:5540:5540`, `depends_on` redis, state in `./redisinsight:/data`. This is the GUI for inspecting stored results.
 - **`app`** — built from the repository Dockerfile as image `ghcr.io/ardoco/rest`, container name `ardoco-rest-api`, published at `127.0.0.1:8080:8080`, `depends_on` redis.
 
-The `.dockerignore` keeps the build context lean (excludes `.git`, `target`, `data`, `*.md`, and the compose template itself).
+The `.dockerignore` keeps the build context lean (excludes `.git`, `.idea`, `target`, `data`, `*.md`, and the compose template itself).
 
 ## Container image and publishing
 
@@ -263,6 +268,7 @@ flowchart TD
 ## Watch-outs
 
 - Redis TTL, timeout, and upload limits are properties (`redis.time-to-live.hours`, `tlr.timeout.seconds`, `spring.servlet.multipart.max-file-size`); if their semantics change, update `RedisAccessor`/`ResultService` and the operational docs together.
+- The Accept-Language cap lives in `server.tomcat.max-locale-count` and is wired through `TomcatConfig`'s connector customizer; removing that customizer silently drops the effective limit back to Tomcat's default of 10 locales per header.
 - Ports and endpoint paths appear in README, HELP, the compose template, and this wiki; keep them in sync when the API or port layout changes.
 - CORS gates only `/api/**` with GET/POST and no credentials via `allowedOriginPatterns`, and an empty `cors.allowed-origins` silently disables CORS; Swagger UI, the actuator, and any new path are not covered by the `WebConfig` mapping, so extend `addCorsMappings` deliberately when browser clients need more.
 - The app is Redis-backed by design (`DataSourceAutoConfiguration` is excluded); if the service starts persisting elsewhere, the operational story changes and these docs must follow.
@@ -279,5 +285,6 @@ flowchart TD
 - `.github/workflows/ci.yml`, `.github/workflows/docker.yml`, `.github/workflows/openwiki.yml`
 - `src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/WebConfig.java`, `src/test/java/edu/kit/kastel/mcse/ardoco/tlr/rest/WebConfigCorsTest.java`
 - `src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/ApplicationConfig.java`
+- `src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/TomcatConfig.java`
 - `src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/controller/HomeController.java`, `HealthController.java`, `ConfigurationProviderController.java`, `ResultController.java`
 - `src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/service/ConfigurationProviderService.java`

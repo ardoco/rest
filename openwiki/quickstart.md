@@ -2,8 +2,8 @@
 type: "Reference"
 title: "OpenWiki quickstart"
 openwiki_generated: true
-description: "Entry point for coding agents: one-paragraph system summary, task-routing map into the wiki hierarchy, the key conventions (request-ID hashing, Redis persistence, async execution, CORS origin-pattern allowlist, ConfigurationHelper-backed /api/configuration), and the generated-wiki maintenance note needed before touching code."
-tags: [quickstart, overview, ardoco-rest, task-routing, cors]
+description: "Entry point for coding agents: one-paragraph system summary, task-routing map into the wiki hierarchy, and the key conventions (request-ID hashing, Redis persistence, async execution, CORS origin-pattern allowlist, ConfigurationHelper-backed /api/configuration, Tomcat Accept-Language locale cap), plus the generated-wiki maintenance note needed before touching code."
+tags: [quickstart, overview, ardoco-rest, task-routing, cors, tomcat, conventions]
 sources:
   - id: openwiki-source-6d3ac2bdfb0e76882a670989
     resource: repo://.github/workflows/openwiki.yml
@@ -59,16 +59,18 @@ sources:
     resource: repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/util/HashGenerator.java
   - id: openwiki-source-b2cbaede3bd44199cffd04ad
     resource: repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/ArDoCoRestApplication.java
+  - id: openwiki-source-408357b8943152ab8104d7e7
+    resource: repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/TomcatConfig.java
   - id: openwiki-source-bd27e22b24a569b1300c8892
     resource: repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/WebConfig.java
   - id: openwiki-source-c8948fffa3abb80f9c097fd5
     resource: repo://src/main/resources/application-local.properties
   - id: openwiki-source-ece093ad10b91f3da0b7e34f
     resource: repo://src/main/resources/application.properties
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T18:34:04.256Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-21T14:27:59.704Z" }
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-11-30T18:34:04.256Z
+  - by: openwiki/0.11.0
+    at: 2026-12-21T14:27:59.704Z
 ---
 
 # OpenWiki quickstart
@@ -133,6 +135,12 @@ and retrieved later through the shared result endpoints with 200/202 semantics.
   override via the `CORS_ALLOWED_ORIGINS` environment variable), and the `local` profile adds
   `http://localhost:3000` and `http://localhost:8000` on top of the wildcard default for a locally
   served web frontend.
+- **Tomcat caps `Accept-Language` locale parsing.** `TomcatConfig` registers a
+  `WebServerFactoryCustomizer<ConfigurableTomcatWebServerFactory>` whose connector customizer calls
+  `connector.setMaxLocaleCount(...)` with `server.tomcat.max-locale-count`. The property is pinned
+  to `20` in `application.properties` (the `@Value` fallback in `TomcatConfig` is also `20`), up
+  from Tomcat's built-in default of 10, bounding the per-request work spent on locale negotiation;
+  no other profile or image layer overrides the property.
 
 ## Task-routing map
 
@@ -140,7 +148,7 @@ Start here if you need to understand the repository quickly. The complete commit
 in [index.md](index.md); the `concepts/`, `integrations/`, and `workflows/` directories each carry
 their own index page.
 
-- [Architecture](architecture.md) — the layered controller → service → repository design; start here for layering invariants and where responsibilities and state live
+- [Architecture](architecture.md) — the layered controller → service → repository design, including the `TomcatConfig` web-server customizer; start here for layering invariants and where responsibilities and state live
 - [Runner domains and API surface](domains.md) — the runner families, endpoints, inputs, and payload differences; start here for any HTTP-surface change
 - [Workflow: pipeline execution](workflows/pipeline-execution.md) — start-to-finish control flow of a run, including dedup and the error path
 - [Workflow: result retrieval and waiting](workflows/result-retrieval.md) — the retrieval modes, wait budget, and the 202 convention
@@ -148,8 +156,8 @@ their own index page.
 - [Response and error model](concepts/response-and-error-model.md) — both response schemas and the exception-to-HTTP-status mapping
 - [ArDoCo runner integration](integrations/ardoco-runners.md) — how the REST layer binds to the external ArDoCo runner classes and configurations, including the `ConfigurationHelper`-backed `/api/configuration` endpoint
 - [Redis persistence integration](integrations/redis.md) — the persistence boundary, connection setup, and TTL configuration
-- [Operations](operations.md) — building, running, deploying, and observing the service, including the Renovate-based dependency automation and the origin-pattern CORS configuration
-- [Testing](testing.md) — which suites cover what and what to run after a change, including the `WebConfigCorsTest` MockMvc preflight suite (now covering subdomain patterns and lookalike rejection)
+- [Operations](operations.md) — building, running, deploying, and observing the service, including the Renovate-based dependency automation, the origin-pattern CORS configuration, and the Tomcat `Accept-Language` locale cap
+- [Testing](testing.md) — which suites cover what and what to run after a change, including the `WebConfigCorsTest` MockMvc CORS suite (subdomain patterns and lookalike rejection) and the `ConfigurationProviderServiceTest` guard for `/api/configuration`
 
 ## If you are changing the code
 
@@ -162,6 +170,7 @@ Use the routing map above, then verify changes in the relevant layer:
 - Redis or persistence changes: check TTL behavior and the `DatabaseAccessor` abstraction via [Redis persistence integration](integrations/redis.md)
 - JSON handling or response DTO changes: [Response and error model](concepts/response-and-error-model.md) and the stored-result re-parse path in [Workflow: result retrieval](workflows/result-retrieval.md)
 - CORS or browser-access changes: the origin-pattern CORS convention above, the configuration details in [Operations](operations.md), and the preflight suite in [Testing](testing.md)
+- Web-server or locale-negotiation changes: the Tomcat convention above, the customizer in [Architecture](architecture.md), and the `server.tomcat.max-locale-count` property in [Operations](operations.md)
 - Layering/structure invariants: [Architecture](architecture.md), enforced partly by `ArchitectureTest`
 - Operations changes (build, Docker, CI, Renovate automation): update [Operations](operations.md) and `HELP.md` if run instructions change
 - Tests: see [Testing](testing.md) for the relevant suites
@@ -171,9 +180,10 @@ Use the routing map above, then verify changes in the relevant layer:
 
 This wiki (the `openwiki/` directory) is generated documentation, not hand-written prose. Per
 [AGENTS.md](../AGENTS.md), the repository's documented maintenance process refreshes generated pages
-after source changes — automated weekly by `.github/workflows/openwiki.yml` — so prefer updating
-source code or docs and letting OpenWiki regenerate rather than hand-editing these pages. Two
-practical consequences for agents working here:
+after source changes — automated weekly by `.github/workflows/openwiki.yml` (cron Monday 06:00 UTC,
+delegating to the `ardoco/actions` OpenWiki workflow) — so prefer updating source code or docs and
+letting OpenWiki regenerate rather than hand-editing these pages. Two practical consequences for
+agents working here:
 
 - Treat source code and tests as authoritative when they disagree with a wiki page; a stale page is a verification gap, not ground truth.
 - When pages move or are added, keep this quickstart's routing map and change-guide links pointing at every committed page.

@@ -1,8 +1,8 @@
 ---
 type: "Reference"
 title: "Testing"
-description: "What the ArDoCo REST test suites cover and what to run after a change: the Testcontainers-based controller integration tests per runner family (AbstractTLRControllerTest plus subclasses), the lightweight WebConfigCorsTest MockMvc CORS suite, the RedisAccessor container tests and the Testcontainers Redis pattern, the utility unit tests (FileConverter, HashGenerator, TraceLinkConverter), the ArchUnit ArchitectureTest rule, and the change-sensitive areas."
-tags: [testing, testcontainers, controller-integration-tests, redis, cors, mockmvc, archunit, junit, ci, mvn-verify]
+description: "What the ArDoCo REST test suites cover and what to run after a change: the Testcontainers-based controller integration tests per runner family (AbstractTLRControllerTest plus subclasses), the six-test WebConfigCorsTest MockMvc CORS suite with subdomain-pattern and lookalike-origin tests, the ConfigurationProviderServiceTest unit test guarding /api/configuration, the RedisAccessor container tests, the utility unit tests, the ArchUnit ArchitectureTest rule, and the change-sensitive areas."
+tags: [testing, testcontainers, controller-integration-tests, redis, cors, mockmvc, archunit, junit, ci, mvn-verify, unit-tests]
 openwiki_generated: true
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
@@ -11,12 +11,18 @@ sources:
     resource: repo://pom.xml
   - id: openwiki-source-176362edb7d4360cef66ced2
     resource: repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/api_response/ArDoCoApiResult.java
+  - id: openwiki-source-8b2a97197949b86658884bf4
+    resource: repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/controller/ConfigurationProviderController.java
   - id: openwiki-source-f5df1fa4999bf0efe9f01e6b
     resource: repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/converter/FileConverter.java
   - id: openwiki-source-fbe8e79a4110d3bef05db863
     resource: repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/service/AbstractRunnerTLRService.java
+  - id: openwiki-source-c7cab41393f5428b55d377f6
+    resource: repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/service/ConfigurationProviderService.java
   - id: openwiki-source-dcb821af11b2c9f3ac31b92e
     resource: repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/service/ResultService.java
+  - id: openwiki-source-408357b8943152ab8104d7e7
+    resource: repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/TomcatConfig.java
   - id: openwiki-source-bd27e22b24a569b1300c8892
     resource: repo://src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/WebConfig.java
   - id: openwiki-source-ece093ad10b91f3da0b7e34f
@@ -37,6 +43,8 @@ sources:
     resource: repo://src/test/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/RedisRealConnectionTest.java
   - id: openwiki-source-6a5bbd855283885f6ff02dc6
     resource: repo://src/test/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/repository/RedisAccessorTest.java
+  - id: openwiki-source-55bf7b5d71af758acd5cf9f7
+    resource: repo://src/test/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/service/ConfigurationProviderServiceTest.java
   - id: openwiki-source-130b4ea8a24dc8cae6da573e
     resource: repo://src/test/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/util/FileConverterTest.java
   - id: openwiki-source-98c9d25902f6849f198cc616
@@ -53,24 +61,24 @@ sources:
     resource: repo://src/test/resources/bigBlueButton/bbb.repository
   - id: openwiki-source-fe6ea4bbcfa4165dae50b647
     resource: repo://src/test/resources/bigBlueButton/bigbluebutton.txt
-generated: { by: "openwiki/0.9.0", at: "2026-11-23T17:33:36.087Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-21T14:27:59.704Z" }
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-11-23T17:33:36.087Z
+  - by: openwiki/0.11.0
+    at: 2026-12-21T14:27:59.704Z
 ---
 
 # Testing
 
-The test tree of ArDoCo REST is small but deliberate: it combines full-stack controller integration tests against a real Redis container, a repository test for the Redis accessor, a lightweight MockMvc suite for the CORS configuration, focused unit tests for the conversion utilities, and one ArchUnit rule that constrains the logging setup. Because the application's behavior is mostly request shaping, runner setup, asynchronous execution, Redis persistence, and response status selection, the tests are integration-heavy rather than mock-heavy — the controller tests run the actual ArDoCo runners against real project artifacts.
+The test tree of ArDoCo REST is small but deliberate: it combines full-stack controller integration tests against a real Redis container, a repository test for the Redis accessor, a lightweight MockMvc suite for the CORS configuration, a plain unit test for the configuration provider, focused unit tests for the conversion utilities, and one ArchUnit rule that constrains the logging setup. Because the application's behavior is mostly request shaping, runner setup, asynchronous execution, Redis persistence, and response status selection, the tests are integration-heavy rather than mock-heavy — the controller tests run the actual ArDoCo runners against real project artifacts.
 
 ## Test organization
 
 All tests live under `src/test/java` in two roots:
 
-- `edu.kit.kastel.mcse.ardoco.tlr.rest` — the controller tests (`AbstractTLRControllerTest` plus four subclasses), the Redis tests (`RedisAccessorTest`, `RedisConnectionTest`, `RedisRealConnectionTest`), the utility tests (`FileConverterTest`, `HashGeneratorTest`, `TraceLinkConverterTest`), the CORS suite `WebConfigCorsTest`, and `ArchitectureTest`.
+- `edu.kit.kastel.mcse.ardoco.tlr.rest` — the controller tests (`AbstractTLRControllerTest` plus four subclasses), the configuration-provider test (`ConfigurationProviderServiceTest`), the Redis tests (`RedisAccessorTest`, `RedisConnectionTest`, `RedisRealConnectionTest`), the utility tests (`FileConverterTest`, `HashGeneratorTest`, `TraceLinkConverterTest`), the CORS suite `WebConfigCorsTest`, and `ArchitectureTest`.
 - `testUtil` — `TestUtils`, a shared helper class for the controller tests.
 
-This matches the current tree: `ArchitectureTest` and `WebConfigCorsTest` sit directly in `.../tlr/rest`, the controller tests in `.../rest/api/controller`, `RedisAccessorTest` in `.../rest/api/repository`, `RedisConnectionTest`/`RedisRealConnectionTest` in `.../rest/api`, and the three utility tests in `.../rest/api/util`.
+This matches the current tree: `ArchitectureTest` and `WebConfigCorsTest` sit directly in `.../tlr/rest`, `ConfigurationProviderServiceTest` in `.../rest/api/service`, the controller tests in `.../rest/api/controller`, `RedisAccessorTest` in `.../rest/api/repository`, `RedisConnectionTest`/`RedisRealConnectionTest` in `.../rest/api`, and the three utility tests in `.../rest/api/util`.
 
 ```mermaid
 flowchart TD
@@ -138,7 +146,7 @@ Each subclass supplies one abstract hook: `prepareRequestEntityForEmptyFileTest(
 | `ArDoCoForSadSamTLRControllerTest` | `SAD_SAM` | `/api/swattr` | `SwattrController` | `inputText`, `inputArchitectureModel`, `inputArchitectureModelFormat` |
 | `ArDoCoForSadSamCodeControllerTest` | `SAD_SAM_CODE` | `/api/transarc` | `TransArCController` | `inputText`, `inputArchitectureModel`, `inputArchitectureModelFormat`, `inputCode` |
 
-There is **no controller test** for the `InconsistencyController` (`/api/find-inconsistencies`) — the inconsistency workflow has no dedicated test class. The subclasses build their requests with real `bigBlueButton` fixtures from `src/test/resources/bigBlueButton/` (`bigbluebutton.txt`, `codeModel.acm`, `bbb.repository` for PCM, `bbb.uml` for UML), so they exercise the actual `ModelFormat` binding and the actual ArDoCo runner setup, not mocked runners. The three architecture-model families (ArCoTL, SWATTR/sad-sam, and sad-sam-code) are each tested against both `ModelFormat.UML` and `ModelFormat.PCM`.
+There is **no controller test** for the `InconsistencyController` (`/api/find-inconsistencies`) — the inconsistency workflow has no dedicated test class — and none for `ConfigurationProviderController` either; the configuration endpoint is guarded only by the plain `ConfigurationProviderServiceTest` (see below), which bypasses the web layer entirely. The subclasses build their requests with real `bigBlueButton` fixtures from `src/test/resources/bigBlueButton/` (`bigbluebutton.txt`, `codeModel.acm`, `bbb.repository` for PCM, `bbb.uml` for UML), so they exercise the actual `ModelFormat` binding and the actual ArDoCo runner setup, not mocked runners. The three architecture-model families (ArCoTL, SWATTR/sad-sam, and sad-sam-code) are each tested against both `ModelFormat.UML` and `ModelFormat.PCM`.
 
 The subclass test methods carry `@Timeout(value = 3, unit = TimeUnit.MINUTES)` — the shared `runPipeline_start_and_getResult` helper in the base class is itself annotated with a 6-minute timeout, and in `ArDoCoForSadSamCodeControllerTest` three of the four tests use 6 minutes (both PCM variants and the UML start-and-wait variant; only the UML start test keeps 3 minutes), reflecting the heavier TransArC pipeline.
 
@@ -165,16 +173,24 @@ Because every pairing is asserted explicitly, changing a message constant, a sta
 
 ### WebConfigCorsTest
 
-`WebConfigCorsTest` (in `.../tlr/rest`, next to `ArchitectureTest`) pins the CORS configuration of [WebConfig](architecture.md) without a Spring Boot server, a Redis, or Testcontainers. It builds an `AnnotationConfigWebApplicationContext` with `@EnableWebMvc`, applies the `cors.allowed-origins` property through `TestPropertyValues`, and registers three beans: the production `WebConfig`, the `ModelFormatTypeConverter`, and a private `DummyController` mapped at `/api/ardocode/start` with a single `POST` handler. `MockMvcBuilders.webAppContextSetup` then drives raw `MockMvc` requests against that minimal context — including the `OPTIONS` preflight requests a browser would send.
+`WebConfigCorsTest` (in `.../tlr/rest`, next to `ArchitectureTest`) pins the CORS contract of [WebConfig](architecture.md) without a Spring Boot server, a Redis, or Testcontainers. It builds an `AnnotationConfigWebApplicationContext` with `@EnableWebMvc`, applies the `cors.allowed-origins` property through `TestPropertyValues`, and registers three beans: the production `WebConfig`, the `ModelFormatTypeConverter`, and a private `DummyController` mapped at `/api/ardocode/start` with a single `POST` handler. `MockMvcBuilders.webAppContextSetup` then drives raw `MockMvc` requests against that minimal context — including the `OPTIONS` preflight requests a browser would send. The class runs with `@TestInstance(TestInstance.Lifecycle.PER_CLASS)`, so each `@Test` method builds its own `MockMvc` via the shared `createMockMvc(origins)` helper with the origin list it needs.
 
-Four tests pin the CORS contract of the `/api/**` mapping:
+Six tests pin the CORS contract of the `/api/**` mapping:
 
 - `preflightFromAllowedOriginIsAccepted` — an `OPTIONS` preflight with `Access-Control-Request-Method: POST` from the configured origin `https://ardoco.de` returns **200** with `Access-Control-Allow-Origin` echoing the origin, `Access-Control-Allow-Methods: GET,POST`, and **no** `Access-Control-Allow-Credentials` header.
 - `preflightFromForeignOriginIsRejected` — a preflight from a foreign origin (`https://evil.example`) returns **403 Forbidden** with no `Access-Control-Allow-Origin` header.
+- `requestFromSubdomainMatchingPatternIsAccepted` — with the origin list `https://ardoco.de,https://*.ardoco.de`, a preflight **and** an actual `POST` from the matching subdomain origin `https://tv.ardoco.de` both return **200** with `Access-Control-Allow-Origin` echoing `https://tv.ardoco.de` (the concrete origin, not the `https://*.ardoco.de` pattern).
+- `lookalikeOfSubdomainPatternIsRejected` — with the same pattern list, lookalike origins `https://ardoco.de.evil.example` and `https://evilardoco.de` are each rejected with **403**, pinning that the `*` wildcard only matches the subdomain position (`*.ardoco.de` does not match `evilardoco.de` or `ardoco.de.evil.example`).
 - `preflightWithDisallowedMethodIsRejected` — a preflight requesting **DELETE** from an allowed origin is rejected with **403** (only `GET` and `POST` are registered in `WebConfig`).
 - `noOriginsConfiguredDisablesCors` — with `cors.allowed-origins` set to the empty string, `WebConfig` registers no CORS mapping at all, so even a preflight from an allowed origin is answered without any `Access-Control-Allow-Origin` header.
 
+The subdomain tests exist because `WebConfig` registers the mapping with `allowedOriginPatterns(...)` (constructor-injected from `cors.allowed-origins`, entries trimmed and empties dropped), not `allowedOrigins(...)` — so pattern entries like `https://*.ardoco.de` match exactly one subdomain position, and the shipped default in `application.properties` is `https://ardoco.de,https://*.ardoco.de`.
+
 Because it never boots `ArDoCoRestApplication` and never starts a container, the suite runs in the same `mvn verify` lifecycle **without Docker**, and it is the fastest guard for changes to `WebConfig`'s `addCorsMappings`/`addFormatters` wiring. The operational side of the CORS property (defaults, profile overrides, `CORS_ALLOWED_ORIGINS`) is documented in [Operations](operations.md).
+
+## Configuration-provider test
+
+`ConfigurationProviderServiceTest` (`.../rest/api/service/ConfigurationProviderServiceTest.java`) is a plain JUnit test with no Spring context, no web server, and no container: it instantiates `new ConfigurationProviderService()` directly and calls `getDefaultConfiguration()`, asserting via `assertDoesNotThrow` that the call succeeds and via `assertFalse` that the returned map is **not empty** (each entry is also printed to stdout). The service itself is a thin wrapper — `getDefaultConfiguration()` delegates to `ConfigurationHelper.getDefaultConfigurationOptions()` from the ArDoCo `common` library and casts the result to a sorted map — so the test is really the guard for the real dependency wiring: [ConfigurationProviderController](../src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/controller/ConfigurationProviderController.java#L38-L43) exposes it at `GET /api/configuration` and returns the map as the response body, with no controller-level test of its own. It runs in seconds and needs neither Docker nor Redis; it is the guard to run whenever the ArDoCo `ConfigurationHelper` dependency or the service changes.
 
 ## Redis tests
 
@@ -216,12 +232,16 @@ static ArchRule disallowLog4j = noClasses().that()
 
 In other words: **no class in the application may depend on Log4j classes (`org.apache.logging.log4j.LogManager` or `org.apache.logging.log4j.Logger`), except `ArchitectureTest` itself** — which imports Log4j classes precisely to reference them in the rule. New code must log through SLF4J (`org.slf4j.Logger` / `LoggerFactory`), which is what the production code uses. Adding a `log4j` import anywhere outside `ArchitectureTest` will fail the build. The ArchUnit dependency is not declared in the module POM; it comes through the `io.github.ardoco:parent` dependency chain.
 
+## Untested production configuration
+
+`TomcatConfig` (`.../tlr/rest/TomcatConfig.java`) registers a `WebServerFactoryCustomizer` that caps the number of locales Tomcat parses from an `Accept-Language` header via `connector.setMaxLocaleCount(...)`, with the value coming from `server.tomcat.max-locale-count` (default `20`, matching the value pinned in `application.properties`; Tomcat's own default is 10). **No test covers this.** The customizer is exercised implicitly whenever any `@SpringBootTest` boots the application — it applies while the embedded Tomcat starts — but no assertion exists on the locale cap itself: the cap is configuration-only and currently unasserted. If you change `TomcatConfig` or the property, there is no dedicated guard; a regression would only surface at runtime, e.g. in how content negotiation or error responses localize.
+
 ## Test dependencies (pom.xml)
 
-The module POM (`pom.xml`) declares the test stack explicitly rather than relying on the parent POM's defaults:
+The module POM (`pom.xml`) sits on parent `io.github.ardoco:parent` `2.3.0-SNAPSHOT` and imports the `spring-boot-dependencies` BOM `4.1.2` in its own `dependencyManagement` (line 24–30), so the test stack is mostly version-managed by that BOM rather than by the parent POM:
 
 - `spring-boot-resttestclient` (test scope) provides `org.springframework.boot.resttestclient.TestRestTemplate`, which `AbstractTLRControllerTest` uses to drive the running application; `spring-boot-restclient` is also declared with test scope.
-- JUnit Jupiter is pinned to 6.0.3 via a `<junit.version>6.0.3</junit.version>` property (overriding the version managed by `io.github.ardoco:parent`) and explicit `junit-jupiter-api`, `junit-jupiter-engine`, and `junit-jupiter-params` declarations, alongside the managed `junit-jupiter` aggregate.
+- JUnit Jupiter is pinned to 6.0.3 via a `<junit.version>6.0.3</junit.version>` property whose comment notes it overrides the parent POM's JUnit version with Spring Boot 4.0.6's version, plus explicit `junit-jupiter-api`, `junit-jupiter-engine`, and `junit-jupiter-params` test-scope declarations, alongside the version-managed `junit-jupiter` aggregate.
 - `spring-boot-starter-test` (test scope) supplies Mockito (used by `FileConverterTest`) and the Spring test utilities (`@SpringBootTest`, `@LocalServerPort`, `@DynamicPropertySource`, `MockMultipartFile`).
 - `testcontainers` and `testcontainers-junit-jupiter` back the `GenericContainer` Redis containers.
 - The Redis connection itself uses `spring-boot-starter-data-redis` (Lettuce); the `jedis` client (8.0.2) is declared as a production dependency, not a test-only one.
@@ -234,19 +254,22 @@ When changing controllers, services, result handling, or repositories, prioritiz
 
 - the relevant controller test subclass (`ArCoTLControllerTest`, `ArDoCoForSadCodeControllerTest`, `ArDoCoForSadSamTLRControllerTest`, or `ArDoCoForSadSamCodeControllerTest`) — or all of them, since `AbstractTLRControllerTest` changes affect every family;
 - `WebConfigCorsTest` when touching `WebConfig` (CORS mapping or converter registration), `ModelFormatTypeConverter`, or the `cors.allowed-origins` property — it needs no Docker and runs in seconds;
+- `ConfigurationProviderServiceTest` when touching `ConfigurationProviderService` or anything it reaches into (the ArDoCo `ConfigurationHelper` dependency) — no Spring context and no Docker needed;
 - `RedisAccessorTest` when touching `RedisAccessor`, `DatabaseAccessor`, or the Redis configuration;
 - `HashGeneratorTest` and `FileConverterTest` when touching request-ID generation or file conversion;
 - `TraceLinkConverterTest` when touching the converter output shapes;
 - `ArchitectureTest` when touching imports or the logging setup.
 
-For broader changes, run the full Maven verification lifecycle: `mvn verify`, the same command CI uses. The integration tests require a Docker daemon (or a remote Testcontainers host) and each controller test spins up its own Redis container, so full-suite runs are relatively slow — the per-class timeouts are in the 3–6 minute range. Only `WebConfigCorsTest` and the pure unit tests are independent of Docker.
+For broader changes, run the full Maven verification lifecycle: `mvn verify`, the same command CI uses. The integration tests require a Docker daemon (or a remote Testcontainers host) and each controller test spins up its own Redis container, so full-suite runs are relatively slow — the per-class timeouts are in the 3–6 minute range. Only `WebConfigCorsTest`, `ConfigurationProviderServiceTest`, and the other pure unit tests are independent of Docker.
 
 ## Change-sensitive areas
 
 | Area | Risk | Guarded by |
 | --- | --- | --- |
 | Request-ID generation | Any change to the hash or the ID format affects caching and result reuse; the controller tests assert the dedup behavior (cached start returns the ready result). | `HashGeneratorTest`, `FileConverterTest`, `AbstractTLRControllerTest` (cached-start assertions) |
-| CORS policy for `/api/**` | Loosening or tightening the origin list, the method set, or the credentials flag changes the browser-facing contract; an empty `cors.allowed-origins` silently disables CORS. | `WebConfigCorsTest` |
+| CORS policy for `/api/**` | Loosening or tightening the origin list, the origin-pattern matching, the method set, or the credentials flag changes the browser-facing contract; an empty `cors.allowed-origins` silently disables CORS. | `WebConfigCorsTest` (all six tests) |
+| `/api/configuration` default map | A break in the `ConfigurationHelper` dependency or the service changes what clients see at `GET /api/configuration`. | `ConfigurationProviderServiceTest` |
+| Tomcat `Accept-Language` locale cap | `server.tomcat.max-locale-count` / `TomcatConfig` has no dedicated test — configuration-only and currently unasserted. | — (none; runtime-only risk) |
 | Temporary-file cleanup | `AbstractRunnerTLRService.runPipelineAsync` deletes all input files in a `finally` block; a failure there can leak files or break async cleanup. No test directly asserts the deletion, but the controller integration tests exercise the real pipeline path that creates and consumes the temp files, and `FileConverterTest` pins the conversion that creates them. | `FileConverterTest`, controller integration tests (indirectly) |
 | Redis serialization | `RedisAccessor` stores plain strings; the read path (`AbstractService.getResultFromDatabase`) re-parses the stored `traceLinks`/`inconsistencies` shape. A mismatch changes how results are retrieved later. | `RedisAccessorTest`, `TraceLinkConverterTest`, controller integration tests (database-state assertions at each stage) |
 | Response status selection | Start, wait, and timeout behavior is part of the public API contract; the status/message pairings are asserted exactly. | `testUtil.TestUtils`, `AbstractTLRControllerTest` (`testRetrievingResultForInvalidId`, `testHandleEmptyFile`, `test_runPipelineAndWaitForResult_helper`) |
@@ -260,6 +283,10 @@ For broader changes, run the full Maven verification lifecycle: `mvn verify`, th
 - `src/test/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/controller/ArDoCoForSadSamTLRControllerTest.java`
 - `src/test/java/edu/kit/kastel/mcse/ardoco/tlr/rest/WebConfigCorsTest.java`
 - `src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/WebConfig.java`
+- `src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/TomcatConfig.java`
+- `src/test/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/service/ConfigurationProviderServiceTest.java`
+- `src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/service/ConfigurationProviderService.java`
+- `src/main/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/controller/ConfigurationProviderController.java`
 - `src/test/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/RedisConnectionTest.java`
 - `src/test/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/RedisRealConnectionTest.java`
 - `src/test/java/edu/kit/kastel/mcse/ardoco/tlr/rest/api/repository/RedisAccessorTest.java`
@@ -272,7 +299,7 @@ For broader changes, run the full Maven verification lifecycle: `mvn verify`, th
 
 ## Related pages
 
-- [Architecture](architecture.md) — the layering and request lifecycle the controller tests exercise.
+- [Architecture](architecture.md) — the layering and request lifecycle the controller tests exercise; also where `WebConfig`, `TomcatConfig`, and the Spring wiring live.
 - [Domains](domains.md) — the runner families and the naming drift between test classes and controllers.
 - [Request IDs and result caching](concepts/request-ids-and-caching.md) — the dedup behavior the controller tests assert.
 - [Response and error model](concepts/response-and-error-model.md) — the status/message pairings pinned by `TestUtils`.
