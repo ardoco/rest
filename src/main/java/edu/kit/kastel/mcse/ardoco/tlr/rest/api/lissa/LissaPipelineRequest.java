@@ -1,5 +1,5 @@
 /* Licensed under MIT 2026. */
-package edu.kit.kastel.mcse.ardoco.tlr.rest.api.controller;
+package edu.kit.kastel.mcse.ardoco.tlr.rest.api.lissa;
 
 import org.jspecify.annotations.Nullable;
 import org.springframework.web.multipart.MultipartFile;
@@ -25,5 +25,20 @@ public record LissaPipelineRequest(@Schema(description = "The name of the projec
 
                                    @Schema(description = "The artifact type of the target files", requiredMode = Schema.RequiredMode.REQUIRED) @NotNull ArtifactType targetArtifactType,
 
-                                   @Schema(description = "JSON object containing additional LiSSA configuration. If not provided, the endpoint's default is used.", types = "object") @Nullable String configuration) {
+                                   @Schema(description = "JSON object containing additional LiSSA configuration. If not provided, the endpoint's default is used.", types = "object", example = CONFIGURATION_EXAMPLE) @Nullable String configuration) {
+    private static final String CONFIGURATION_EXAMPLE = """
+            {
+              "embedding_creator": {
+                "name": "bifrost",
+                "args": {
+                  "model": "ollama/qwen3-embedding:8b"
+                }
+              },
+              "classifier": {
+                "name": "reasoning_bifrost",
+                "args": {
+                  "model": "ollama/qwen3.8:27b",
+                }
+              }
+            }""";
 }

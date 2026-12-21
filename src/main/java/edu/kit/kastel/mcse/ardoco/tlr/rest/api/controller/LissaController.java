@@ -34,6 +34,7 @@ import edu.kit.kastel.mcse.ardoco.tlr.rest.api.converter.FileConverter;
 import edu.kit.kastel.mcse.ardoco.tlr.rest.api.exception.FileConversionException;
 import edu.kit.kastel.mcse.ardoco.tlr.rest.api.lissa.LissaConfigurationPreset;
 import edu.kit.kastel.mcse.ardoco.tlr.rest.api.lissa.LissaEnvironmentResolver;
+import edu.kit.kastel.mcse.ardoco.tlr.rest.api.lissa.LissaPipelineRequest;
 import edu.kit.kastel.mcse.ardoco.tlr.rest.api.messages.ResultMessages;
 import edu.kit.kastel.mcse.ardoco.tlr.rest.api.service.LissaService;
 import edu.kit.kastel.mcse.ardoco.tlr.rest.api.service.ResultService;
@@ -60,9 +61,16 @@ public class LissaController {
     public static final String API_KEYS_PARAMETER = "apiKeys";
     public static final String BIFROST_API_KEY_PARAMETER = "bifrostApiKey";
 
-    private static final String API_KEYS_DESCRIPTION = "JSON object with the caller's own API keys, mapping environment variable names to values (e.g. {\"OPENAI_API_KEY\": \"sk-...\"}). Endpoints are fixed by the server.";
-    private static final String BIFROST_API_KEY_DESCRIPTION = "Your Bifrost API key";
-
+    private static final String API_KEYS_DESCRIPTION = "JSON object with the caller's own API keys, mapping environment variable names to values. Endpoints are fixed by the server.";
+    private static final String BIFROST_API_KEY_DESCRIPTION = "Your VDL Bifrost API key";
+    private static final String API_KEY_EXAMPLE = """
+            {
+              "OPENAI_API_KEY": "sk-...",
+              "OPENAI_ORGANIZATION_ID": "",
+              "OPENWEBUI_API_KEY": "",
+              "BIFROST_API_KEY": "",
+              "BLABLADOR_API_KEY": ""
+            }""";
     private static final Logger logger = LoggerFactory.getLogger(LissaController.class);
 
     private final LissaService service;
@@ -79,14 +87,14 @@ public class LissaController {
     @Operation(summary = "Starts the LiSSA processing pipeline", description = "Starts the LiSSA trace link recovery pipeline for the given source and target artifacts. Multiple files may be uploaded per side; each side's artifact type must be specified explicitly.")
     @PostMapping(value = "/start", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ArdocoResultResponse> runPipeline(@Valid @ParameterObject @ModelAttribute LissaPipelineRequest request,
-            @Parameter(description = API_KEYS_DESCRIPTION, schema = @Schema(types = "object")) @RequestPart(name = API_KEYS_PARAMETER, required = false) @Nullable String apiKeys) {
+            @Parameter(description = API_KEYS_DESCRIPTION, schema = @Schema(types = "object", example = API_KEY_EXAMPLE)) @RequestPart(name = API_KEYS_PARAMETER, required = false) @Nullable String apiKeys) {
         return respondImmediately(startPipeline(request, LissaConfigurationPreset.MOCK, environmentResolver.resolve(apiKeys)));
     }
 
     @Operation(summary = "Starts the LiSSA processing pipeline and waits until the result is obtained")
     @PostMapping(value = "/start-and-wait", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ArdocoResultResponse> runPipelineAndWaitForResult(@Valid @ParameterObject @ModelAttribute LissaPipelineRequest request,
-            @Parameter(description = API_KEYS_DESCRIPTION, schema = @Schema(types = "object")) @RequestPart(name = API_KEYS_PARAMETER, required = false) @Nullable String apiKeys) {
+            @Parameter(description = API_KEYS_DESCRIPTION, schema = @Schema(types = "object", example = API_KEY_EXAMPLE)) @RequestPart(name = API_KEYS_PARAMETER, required = false) @Nullable String apiKeys) {
         return respondWhenDone(startPipeline(request, LissaConfigurationPreset.MOCK, environmentResolver.resolve(apiKeys)));
     }
 
