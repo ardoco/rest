@@ -1,4 +1,4 @@
-/* Licensed under MIT 2025. */
+/* Licensed under MIT 2025-2026. */
 package edu.kit.kastel.mcse.ardoco.tlr.rest.api.api_response;
 
 /**
@@ -8,7 +8,7 @@ package edu.kit.kastel.mcse.ardoco.tlr.rest.api.api_response;
  */
 public enum TraceLinkType {
     SAD_CODE("ardocodeResult", "ardocode"), SAM_CODE("arcotlResult", "arcotl"), SAD_SAM("swattrResult", "swattr"), SAD_SAM_CODE("transarcResult",
-            "transarc"), OTHER("Other", "other");
+            "transarc"), LISSA("lissaResult", "lissa"), OTHER("Other", "other");
 
     private final String keyPrefix;
     private final String endpointName;

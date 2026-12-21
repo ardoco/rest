@@ -1,10 +1,11 @@
-/* Licensed under MIT 2025. */
+/* Licensed under MIT 2025-2026. */
 package edu.kit.kastel.mcse.ardoco.tlr.rest.api.converter;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 
 import org.springframework.web.multipart.MultipartFile;
@@ -59,6 +60,20 @@ public final class FileConverter {
      * @throws FileConversionException if an error occurs during file conversion
      */
     public static File convertMultipartFileToFile(MultipartFile multipartFile) throws FileNotFoundException, FileConversionException {
+        return convertMultipartFileToFile(multipartFile, Path.of(System.getProperty("java.io.tmpdir")));
+    }
+
+    /**
+     * Converts a {@link MultipartFile} to a {@link File} in the given directory, keeping the original file name.
+     * Only the name part of the original file name is used, so the file cannot end up outside the directory.
+     *
+     * @param multipartFile the {@link MultipartFile} to convert
+     * @param directory     the directory to store the file in; created if it does not exist
+     * @return a {@link File} object containing the contents of the {@link MultipartFile}
+     * @throws FileNotFoundException   if the file is empty
+     * @throws FileConversionException if the file is null, has no usable name, or cannot be written
+     */
+    public static File convertMultipartFileToFile(MultipartFile multipartFile, Path directory) throws FileNotFoundException, FileConversionException {
         if (multipartFile == null) {
             throw new FileConversionException("Multipart file is null.");
         }
@@ -68,16 +83,27 @@ public final class FileConverter {
         }
 
         try {
-            // Create a temporary file
-            File convertedFile = new File(System.getProperty("java.io.tmpdir") + File.separator + multipartFile.getOriginalFilename());
-            convertedFile.createNewFile();
-
-            // Transfer content to the file
-            multipartFile.transferTo(convertedFile);
-
-            return convertedFile;
+            Path target = getFilePath(multipartFile, directory);
+            Files.createDirectories(directory);
+            multipartFile.transferTo(target);
+            return target.toFile();
         } catch (IOException e) {
             throw new FileConversionException("Error occurred while transferring the MultipartFile to File: " + e.getMessage(), e);
         }
+    }
+
+    private static Path getFilePath(MultipartFile multipartFile, Path directory) {
+        String originalFilename = multipartFile.getOriginalFilename();
+        if (originalFilename == null || originalFilename.isBlank()) {
+            throw new FileConversionException("Multipart file has no usable name.");
+        }
+        Path filename = Path.of(originalFilename).getFileName();
+        if (filename == null) {
+            throw new FileConversionException("Multipart file has no usable name.");
+        }
+        if (filename.toString().equals(".") || filename.toString().equals("..")) {
+            throw new FileConversionException("Multipart file has an invalid name.");
+        }
+        return directory.resolve(filename);
     }
 }

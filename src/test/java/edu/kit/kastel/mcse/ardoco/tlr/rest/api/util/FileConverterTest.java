@@ -1,4 +1,4 @@
-/* Licensed under MIT 2024-2025. */
+/* Licensed under MIT 2024-2026. */
 package edu.kit.kastel.mcse.ardoco.tlr.rest.api.util;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -149,7 +149,7 @@ public class FileConverterTest {
         when(multipartFile.getOriginalFilename()).thenReturn("failure.txt");
         when(multipartFile.isEmpty()).thenReturn(false);
 
-        doThrow(new IOException("Transfer failed")).when(multipartFile).transferTo(any(File.class));
+        doThrow(new IOException("Transfer failed")).when(multipartFile).transferTo(any(Path.class));
 
         Exception exception = assertThrows(FileConversionException.class, () -> {
             FileConverter.convertMultipartFileToFile(multipartFile);
