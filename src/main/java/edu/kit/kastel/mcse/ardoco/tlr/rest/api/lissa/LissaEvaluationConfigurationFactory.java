@@ -65,6 +65,7 @@ public class LissaEvaluationConfigurationFactory {
         if (additionalConfig != null) {
             config = applyOverrides(config, additionalConfig);
         }
+        rejectOnnxEmbeddingCreator(config);
 
         // Guarantee: request-derived fields always win, regardless of what applyOverrides did above.
         return config.withCacheDir(workingDir.resolve("cache").toString())
@@ -146,6 +147,16 @@ public class LissaEvaluationConfigurationFactory {
             logger.warn("Failed to parse additional LiSSA configuration JSON; using defaults. Error: {}", e.getMessage());
         }
         return null;
+    }
+
+    /**
+     * The ONNX embedding creator loads model and tokenizer files from caller-supplied server paths.
+     */
+    private static void rejectOnnxEmbeddingCreator(EvaluationConfiguration config) {
+        ModuleConfiguration embeddingCreator = config.embeddingCreator();
+        if (embeddingCreator != null && "onnx".equalsIgnoreCase(embeddingCreator.name())) {
+            throw new IllegalArgumentException("The ONNX embedding creator is not allowed");
+        }
     }
 
     private static <T> @Nullable T orDefault(@Nullable T override, @Nullable T defaultValue) {
