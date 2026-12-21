@@ -26,7 +26,7 @@ import edu.kit.kastel.mcse.ardoco.tlr.rest.api.api_response.LissaTraceLink;
 import edu.kit.kastel.mcse.ardoco.tlr.rest.api.api_response.TraceLinkType;
 import edu.kit.kastel.mcse.ardoco.tlr.rest.api.exception.ArdocoException;
 import edu.kit.kastel.mcse.ardoco.tlr.rest.api.lissa.LissaConfigurationPreset;
-import edu.kit.kastel.mcse.ardoco.tlr.rest.api.lissa.LissaEvaluationConfigFactory;
+import edu.kit.kastel.mcse.ardoco.tlr.rest.api.lissa.LissaEvaluationConfigurationFactory;
 import edu.kit.kastel.mcse.ardoco.tlr.rest.api.repository.CurrentlyRunningRequestsRepository;
 import edu.kit.kastel.mcse.ardoco.tlr.rest.api.repository.DatabaseAccessor;
 import edu.kit.kastel.sdq.lissa.ratlr.Evaluation;
@@ -52,7 +52,7 @@ public class LissaService extends AbstractService {
     private DatabaseAccessor databaseAccessor;
 
     @Autowired
-    private LissaEvaluationConfigFactory configFactory;
+    private LissaEvaluationConfigurationFactory configFactory;
 
     private final ObjectMapper mapper = new ObjectMapper();
 

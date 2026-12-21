@@ -25,9 +25,9 @@ import edu.kit.kastel.sdq.lissa.ratlr.configuration.ModuleConfiguration;
 import edu.kit.kastel.sdq.lissa.ratlr.knowledge.Artifact.ArtifactType;
 
 @Component
-public class LissaEvaluationConfigFactory {
+public class LissaEvaluationConfigurationFactory {
 
-    private static final Logger logger = LoggerFactory.getLogger(LissaEvaluationConfigFactory.class);
+    private static final Logger logger = LoggerFactory.getLogger(LissaEvaluationConfigurationFactory.class);
 
     private static final String BIFROST_EMBEDDING_MODEL = "ollama/qwen3-embedding:8b";
     private static final String BIFROST_CLASSIFIER_MODEL = "ollama/qwen3.8:27b";

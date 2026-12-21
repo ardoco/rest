@@ -38,7 +38,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 import edu.kit.kastel.mcse.ardoco.tlr.rest.ArDoCoRestApplication;
 import edu.kit.kastel.mcse.ardoco.tlr.rest.api.api_response.TraceLinkType;
-import edu.kit.kastel.mcse.ardoco.tlr.rest.api.lissa.LissaEvaluationConfigFactory;
+import edu.kit.kastel.mcse.ardoco.tlr.rest.api.lissa.LissaEvaluationConfigurationFactory;
 import edu.kit.kastel.sdq.lissa.ratlr.configuration.EvaluationConfiguration;
 import edu.kit.kastel.sdq.lissa.ratlr.knowledge.Artifact.ArtifactType;
 
@@ -55,7 +55,7 @@ class LissaRunLifecycleTest extends AbstractTLRControllerTest {
 
     /** Spy on the point where each run receives its input files and working directory. */
     @MockitoSpyBean
-    private LissaEvaluationConfigFactory configFactory;
+    private LissaEvaluationConfigurationFactory configFactory;
 
     LissaRunLifecycleTest() {
         super(TraceLinkType.LISSA);
