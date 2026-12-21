@@ -24,7 +24,7 @@ import edu.kit.kastel.sdq.lissa.ratlr.knowledge.Artifact.ArtifactType;
 
 @Testcontainers
 @SpringBootTest(classes = ArDoCoRestApplication.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-public class LiSSAControllerTest extends AbstractTLRControllerTest {
+public class LissaControllerTest extends AbstractTLRControllerTest {
 
     private static final String[] HIGH_LEVEL_REQUIREMENTS = { "dronology/requirements/high/RE-8.txt", "dronology/requirements/high/RE-9.txt",
             "dronology/requirements/high/RE-25.txt" };
@@ -52,7 +52,7 @@ public class LiSSAControllerTest extends AbstractTLRControllerTest {
             }
             """;
 
-    public LiSSAControllerTest() {
+    public LissaControllerTest() {
         super(TraceLinkType.LISSA);
     }
 
